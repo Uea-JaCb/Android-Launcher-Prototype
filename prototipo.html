@@ -1,0 +1,5175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototipo v2 — Lanzador Minimalista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amoled: #000000;
+      --text-primary: #f2f2f2;
+      --text-secondary: #989da6;
+      --text-muted: #767c87;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #0a0b0d;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 36px;
+      flex-wrap: wrap;
+    }
+
+    /* Marco del teléfono */
+    .phone-frame {
+      width: 360px;
+      height: min(760px, 92vh);
+      min-height: 600px;
+      background: var(--amoled);
+      border-radius: 44px;
+      border: 3px solid #23252b;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Barra de estado */
+    .status-bar {
+      height: 42px;
+      padding: 14px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      z-index: 10;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+    }
+    .signal-bars span {
+      width: 2.5px;
+      background: var(--text-primary);
+      border-radius: 1px;
+    }
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8px; }
+    .signal-bars span:nth-child(4) { height: 10px; }
+
+    /* Pantalla principal limpia */
+    .launcher-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 28px 8px;
+      position: relative;
+      transition: opacity 0.22s ease, transform 0.25s ease;
+    }
+    .launcher-screen.dimmed {
+      opacity: 0.15;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    .header-block {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ESTILO 1: Editorial asimétrico + barra de progreso del día */
+    .header-editorial .top-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .header-editorial .clock-ed {
+      font-family: "Inter", var(--font-sans);
+      font-size: 64px;
+      font-weight: 800;
+      letter-spacing: -3px;
+      line-height: 0.92;
+      color: var(--text-primary);
+    }
+    .header-editorial .clock-ed .ed-min {
+      color: var(--text-secondary);
+      font-weight: 200;
+    }
+    .header-editorial .clock-ed .ed-sec {
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .header-editorial .meta-ed {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding-bottom: 4px;
+    }
+    .header-editorial .meta-ed small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .day-progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 4px;
+      background: #181a20;
+      margin: 18px 0 8px;
+      overflow: hidden;
+    }
+    .day-progress-fill {
+      width: 41%;
+      height: 100%;
+      border-radius: 4px;
+      background: #d4d7dd;
+    }
+
+    /* ESTILO 2: Reloj apilado vertical */
+    .header-stacked {
+      align-items: center;
+      text-align: center;
+    }
+    .clock-stacked {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.86;
+      margin-bottom: 12px;
+    }
+    .clock-stacked .hr {
+      font-family: "Inter", var(--font-sans);
+      font-size: 78px;
+      font-weight: 600;
+      letter-spacing: -3px;
+      color: var(--text-primary);
+    }
+    .clock-stacked .min {
+      font-family: "Inter", var(--font-sans);
+      font-size: 78px;
+      font-weight: 200;
+      letter-spacing: -3px;
+      color: #8c919b;
+    }
+    .meta-stacked {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .meta-stacked .bat {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .divider {
+      width: 36px;
+      height: 1px;
+      background: #1e2026;
+      margin: 14px auto 8px;
+    }
+
+    /* ESTILO 3: Ultra-fino */
+    .header-focus {
+      align-items: center;
+      text-align: center;
+    }
+    .clock-focus {
+      font-family: "Inter", var(--font-sans);
+      font-size: 64px;
+      font-weight: 100;
+      letter-spacing: -2.5px;
+      line-height: 0.95;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+    .clock-focus .sec-sub {
+      font-size: 24px;
+      font-weight: 200;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .meta-focus {
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* ESTILO 4: Bloques del día (Apilado vertical + meta a la derecha + segmentos) */
+    .header-blocks {
+      align-items: stretch;
+      padding: 0 4px;
+    }
+    .blocks-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .clock-blocks-stacked {
+      display: flex;
+      flex-direction: column;
+      line-height: 0.86;
+      text-align: left;
+    }
+    .clock-blocks-stacked .hr {
+      font-family: "Inter", var(--font-sans);
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -3px;
+      color: var(--text-primary);
+    }
+    .clock-blocks-stacked .min {
+      font-family: "Inter", var(--font-sans);
+      font-size: 72px;
+      font-weight: 200;
+      letter-spacing: -3px;
+      color: #8c919b;
+    }
+    .meta-blocks-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 4px;
+    }
+    .meta-blocks-right .date-txt {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .meta-blocks-right .bat-txt {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .day-segments {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 240px;
+      margin: 18px auto 6px;
+    }
+    .day-seg-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .day-seg {
+      width: 100%;
+      height: 4px;
+      border-radius: 4px;
+      background: #1a1c22;
+      overflow: hidden;
+      position: relative;
+    }
+    .day-seg-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: #d4d7dd;
+      transition: width 0.5s ease;
+    }
+    .day-seg.past .day-seg-fill {
+      width: 100% !important;
+      background: #484d59;
+    }
+    .day-seg-name {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .day-seg-col.active .day-seg-name {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ESTILO 5: Superpuesto (Overlap) */
+    .header-overlap {
+      align-items: center;
+      text-align: center;
+    }
+    .clock-overlap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .clock-overlap .hr {
+      font-family: "Inter", var(--font-sans);
+      font-size: 86px;
+      font-weight: 800;
+      letter-spacing: -4px;
+      line-height: 0.85;
+      color: #e6e8ec;
+    }
+    .clock-overlap .min {
+      font-family: "Inter", var(--font-sans);
+      font-size: 86px;
+      font-weight: 200;
+      letter-spacing: -4px;
+      line-height: 0.85;
+      color: rgba(168, 174, 184, 0.72);
+      margin-top: -18px;
+      position: relative;
+      z-index: 2;
+    }
+    .meta-overlap {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    /* ESTILO 6: Reloj analógico grueso */
+    .header-analog {
+      align-items: center;
+      text-align: center;
+    }
+    .analog-wrap {
+      width: 148px;
+      height: 148px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .analog-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .meta-analog {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* ESTILO 8: Dot-Matrix (Matriz de puntos) */
+    .header-dotmatrix {
+      align-items: center;
+      text-align: center;
+    }
+    .meta-dotmatrix {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    .dotmatrix-svg {
+      width: 272px;
+      height: auto;
+      margin-bottom: 12px;
+    }
+
+    /* ESTILO 10: Reloj Binario (BCD) */
+    .header-binary {
+      align-items: center;
+      text-align: center;
+    }
+    .binary-grid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 14px;
+      height: 92px;
+    }
+    .binary-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .binary-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .binary-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #22252c;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .binary-dot.on {
+      background: #f2f2f2;
+      box-shadow: 0 0 8px rgba(242, 242, 242, 0.25);
+    }
+    .clock-stacked .min-row,
+    .clock-overlap .min-row {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .clock-blocks-stacked .min-row {
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .sec-beside-min {
+      font-family: "Inter", var(--font-sans);
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: 6px;
+    }
+    .clock-stacked .sec-beside-min,
+    .clock-overlap .sec-beside-min {
+      position: absolute;
+      left: 100%;
+      bottom: 6px;
+    }
+    .clock-overlap .min-row {
+      margin-top: -18px;
+      position: relative;
+      z-index: 2;
+    }
+    .clock-overlap .min-row .min {
+      margin-top: 0;
+    }
+    .meta-binary {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* CAJÓN LATERAL DE TODAS LAS APPS (Deslizar derecha -> izquierda) */
+    .apps-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      background: #000000;
+      padding: 56px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .apps-drawer.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .apps-drawer-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .apps-editorial-title {
+      font-family: "Inter", var(--font-sans);
+      font-size: 36px;
+      font-weight: 200;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      color: #e2e5eb;
+    }
+    .apps-editorial-sub {
+      margin-top: 6px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text-secondary);
+    }
+    .apps-back-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .apps-back-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .apps-view-tabs {
+      display: flex;
+      justify-content: space-around;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+    .apps-view-tab {
+      background: none;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 400;
+      min-height: 44px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .apps-view-tab:hover {
+      color: var(--text-secondary);
+    }
+    .apps-view-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .apps-feedback-slot {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 8px;
+    }
+    .apps-feedback-badge {
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      padding: 2px 0;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .apps-feedback-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .apps-feedback-badge.warn {
+      color: var(--text-primary);
+      font-weight: 300;
+    }
+
+    .apps-content {
+      flex: 1 1 auto;
+      max-height: 58%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      position: relative;
+    }
+    .apps-content::-webkit-scrollbar {
+      display: none;
+    }
+    .apps-content-inner {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Vista 1: Acordeones */
+    .drawer-cat-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+    .drawer-cat-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 18px;
+      font-weight: 300;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+    .drawer-cat-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .drawer-cat-chevron {
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    .drawer-cat-group.open .drawer-cat-chevron {
+      transform: rotate(180deg);
+    }
+    .drawer-cat-apps {
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      padding-right: 22px;
+    }
+    .drawer-cat-group.open .drawer-cat-apps {
+      display: flex;
+    }
+    .drawer-cat-app {
+      background: none;
+      border: none;
+      color: #a9afb9;
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      cursor: pointer;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .drawer-cat-app:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+
+    /* Vista 2: Lista A-Z con índice rápido lateral derecho (pulgar) */
+    .az-layout {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 100%;
+    }
+    .az-list-scroll {
+      flex: 1;
+      min-width: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .az-list-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .az-group {
+      margin-bottom: 14px;
+    }
+    .az-letter {
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding-left: 4px;
+    }
+    .az-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #d4d7dd;
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      text-align: left;
+      min-height: 42px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .az-item:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+    .az-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .az-thumb-index {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      padding: 4px 0;
+      flex-shrink: 0;
+    }
+    .az-index-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 400;
+      min-width: 30px;
+      min-height: 24px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .az-index-btn:hover,
+    .az-index-btn.active {
+      background: #1b1e26;
+      color: var(--text-primary);
+    }
+
+    /* Vista 3: Alcance (Pulgar) — más usadas abajo del todo */
+    .thumb-reach-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding-right: 18px;
+    }
+    .thumb-reach-note {
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-align: right;
+    }
+    .thumb-reach-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #d4d7dd;
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      cursor: pointer;
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .thumb-reach-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+    .thumb-reach-btn.top {
+      font-size: 17px;
+      color: #ffffff;
+    }
+    .thumb-reach-cat {
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    /* Indicador sutil en el borde derecho del Home (área táctil amplia) */
+    .edge-apps-hint {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 64px;
+      background: transparent;
+      cursor: pointer;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+    }
+    .edge-apps-hint::before {
+      content: "";
+      width: 3px;
+      height: 36px;
+      border-radius: 3px;
+      background: #484d59;
+      transition: background 0.2s ease, height 0.2s ease;
+    }
+    .edge-apps-hint:hover::before {
+      background: #989da6;
+      height: 48px;
+    }
+
+    /* Indicador sutil en el borde izquierdo para abrir Control y Ajustes */
+    .edge-control-hint {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 64px;
+      background: transparent;
+      cursor: pointer;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 6px;
+    }
+    .edge-control-hint::before {
+      content: "";
+      width: 3px;
+      height: 36px;
+      border-radius: 3px;
+      background: #484d59;
+      transition: background 0.2s ease, height 0.2s ease;
+    }
+    .edge-control-hint:hover::before {
+      background: #989da6;
+      height: 48px;
+    }
+
+    /* PANEL IZQUIERDO: Control y Ajustes (Deslizar izquierda -> derecha) */
+    .control-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      background: #000000;
+      padding: 56px 26px 30px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .control-drawer.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .control-header {
+      margin-bottom: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .pulse-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid #181a20;
+      border-bottom: 1px solid #181a20;
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+    .pulse-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pulse-val {
+      font-family: "Inter", var(--font-sans);
+      font-size: 20px;
+      font-weight: 200;
+      color: var(--text-primary);
+    }
+    .pulse-lbl {
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    /* 3 pendientes del día */
+    .tasks-section {
+      flex: 1;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .section-kicker {
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .task-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 6px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .task-list::-webkit-scrollbar {
+      display: none;
+    }
+    .task-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .task-item {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: none;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #d4d7dd;
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.35;
+      cursor: pointer;
+      min-height: 40px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .task-item:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .task-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .task-del:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-primary);
+    }
+    .task-add-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-bottom: 8px;
+    }
+    .task-add-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      user-select: text;
+      min-height: 40px;
+    }
+    .task-add-input::placeholder {
+      color: var(--text-muted);
+    }
+    .task-add-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 200;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .task-add-btn:hover {
+      color: var(--text-primary);
+    }
+    .task-check {
+      width: 14px;
+      height: 14px;
+      margin-top: 3px;
+      border-radius: 50%;
+      border: 1px solid #484d59;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #000;
+    }
+    .task-item.done {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+    .task-item.done .task-check {
+      background: #989da6;
+      border-color: #989da6;
+      color: #000000;
+    }
+
+    /* Ajustes del lanzador abajo (junto al pulgar) */
+    .settings-section {
+      flex-shrink: 0;
+      max-height: 44%;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-top: 1px solid #181a20;
+      margin-top: 12px;
+      padding-top: 14px;
+    }
+    .settings-section::-webkit-scrollbar {
+      display: none;
+    }
+    .setting-row {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 8px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: "Inter", var(--font-sans);
+      transition: background 0.15s ease;
+    }
+    .setting-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .setting-name {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-primary);
+    }
+    .setting-val {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text-secondary);
+    }
+
+    /* Pausa consciente (opcional desde Ajustes) */
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 36px 28px 68px;
+      text-align: center;
+    }
+    .pause-overlay.active {
+      display: flex;
+    }
+    .pause-app {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .pause-msg {
+      font-family: "Inter", var(--font-sans);
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+    .pause-enter-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .pause-enter-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+    .pause-cancel-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 13px;
+      font-weight: 300;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .pause-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Lista de favoritas centrada en Home */
+    .menu-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .menu-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fav-app-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      text-align: center;
+      cursor: pointer;
+      min-height: 42px;
+      padding: 6px 18px;
+      border-radius: 10px;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+    .fav-app-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+    .fav-app-btn.drag-over {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .fav-app-btn.dragging {
+      opacity: 0.45;
+    }
+    .fav-app-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Zona inferior de gesto swipe-up */
+    .swipe-zone {
+      height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12px;
+      gap: 8px;
+      cursor: grab;
+      z-index: 15;
+    }
+    .swipe-hint {
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+    .swipe-zone:hover .swipe-hint {
+      color: var(--text-secondary);
+    }
+    .gesture-bar {
+      width: 120px;
+      height: 4px;
+      background: #454850;
+      border-radius: 4px;
+    }
+
+    /* BUSCADOR INFERIOR (ergonómico para el pulgar) */
+    .search-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 54px 24px 24px;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .search-drawer.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .search-close-area {
+      flex-shrink: 0;
+      height: 110px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 8px;
+      overflow: hidden;
+    }
+    .search-editorial-title {
+      font-family: "Inter", var(--font-sans);
+      font-size: 36px;
+      font-weight: 200;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      color: #e2e5eb;
+      transition: opacity 0.2s ease;
+    }
+    .search-editorial-sub {
+      margin-top: 6px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+    }
+    .drawer-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 4px;
+      background: #353840;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Contenedor inferior que llega exactamente hasta el centro de la pantalla */
+    .search-bottom-stack {
+      flex: 0 1 auto;
+      max-height: 50%;
+      margin-top: auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    /* Resultados pegados abajo cuando hay pocos, scroll desde el primero si hay muchos */
+    .search-results {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding: 4px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .search-results::-webkit-scrollbar {
+      display: none;
+    }
+    .search-results-inner {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .result-group-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 12px 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .search-result-item {
+      background: transparent;
+      border: none;
+      color: #d4d7dd;
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      text-align: left;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .search-result-item:hover,
+    .search-result-item.selected {
+      background: #14161b;
+      color: #ffffff;
+    }
+    .result-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .result-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result-title mark {
+      background: none;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .result-sub {
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    .search-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 16px 0;
+    }
+
+    /* Input anclado al fondo */
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #181a20;
+      border-radius: 0;
+      padding: 10px 4px;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .search-input-wrap:focus-within {
+      border-bottom-color: #3a3f4b;
+    }
+    .search-icon {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .search-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 300;
+      min-height: 40px;
+      user-select: text;
+    }
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+    .search-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      min-width: 40px;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      display: none;
+    }
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    /* Simulación de App Abierta */
+    .mock-app-screen {
+      position: absolute;
+      inset: 0;
+      background: #07080a;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+    }
+    .mock-app-screen.active {
+      display: flex;
+    }
+    .mock-app-title {
+      font-size: 24px;
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+    .mock-app-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+    .back-home-btn {
+      background: #15171d;
+      border: 1px solid #2a2d36;
+      color: var(--text-primary);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Toggles y acciones como enlaces limpios (sin cajas) */
+    .toggle-pill {
+      font-size: 12px;
+      font-weight: 300;
+      padding: 2px 0;
+      border: none;
+      color: var(--text-muted);
+      background: none;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .toggle-pill.on {
+      color: var(--text-primary);
+    }
+
+    /* Modo Enfoque en Home (Pomodoro bajado hacia el pulgar + pendientes centrados) */
+    .focus-home-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 52px;
+      padding: 8px 0 24px;
+    }
+    .focus-pomodoro-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .pomodoro-phase-lbl {
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .focus-home-timer {
+      font-family: "Inter", var(--font-sans);
+      font-size: 62px;
+      font-weight: 200;
+      letter-spacing: -2.5px;
+      line-height: 0.95;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .focus-home-track {
+      width: 220px;
+      height: 3px;
+      border-radius: 3px;
+      background: #181a20;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .focus-home-fill {
+      height: 100%;
+      width: 100%;
+      background: #d4d7dd;
+      border-radius: 3px;
+      transition: width 0.5s linear;
+    }
+    .pomodoro-controls {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 2px;
+    }
+    .pomodoro-ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .pomodoro-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-primary);
+    }
+    .pomodoro-cycle-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .pomodoro-cycle-btn {
+      background: none;
+      border: none;
+      border-bottom: 1px dotted #454a56;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 300;
+      cursor: pointer;
+      min-height: 36px;
+      padding: 4px 6px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .pomodoro-cycle-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+    .focus-home-tasks-block {
+      width: 248px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .focus-home-tasks {
+      width: 100%;
+      max-height: min(160px, 24vh);
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .focus-home-tasks::-webkit-scrollbar {
+      display: none;
+    }
+    .focus-add-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .focus-add-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 14px;
+      font-weight: 200;
+      text-align: left;
+      user-select: text;
+    }
+    .focus-add-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Micro-píldora horizontal sutil de notificaciones (sin números) */
+    .app-name-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .notif-badge {
+      position: absolute;
+      top: 1px;
+      right: -9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      pointer-events: none;
+    }
+    .fav-app-highlight {
+      color: #f2f2f2;
+      border-bottom: 1px solid rgba(242, 242, 242, 0.55);
+      padding-bottom: 1px;
+    }
+
+    /* Acciones inline al mantener pulsada una app (sin modal) */
+    .inline-app-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      width: 100%;
+    }
+    .inline-app-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+      animation: fadeIn 0.15s ease;
+    }
+    .inline-act-link {
+      background: none;
+      border: none;
+      border-bottom: 1px dotted #484d59;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 300;
+      padding: 1px 0;
+      cursor: pointer;
+    }
+    .inline-act-link:hover {
+      color: var(--text-primary);
+    }
+    .return-favs-bar {
+      display: none;
+      margin-top: 10px;
+    }
+    .return-favs-bar.visible {
+      display: block;
+    }
+
+    /* Pausa consciente con límite */
+    .pause-limits {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pause-limit-btn {
+      background: none;
+      border: none;
+      border-bottom: 1px dotted #454a56;
+      color: var(--text-primary);
+      padding: 6px 8px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 13px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .pause-limit-btn:hover {
+      color: #ffffff;
+      border-color: #989da6;
+    }
+
+    /* Selector de Favoritas (anclado hasta el centro para una sola mano) */
+    .fav-picker-spacer {
+      flex: 1;
+      min-height: 16px;
+    }
+    .fav-picker-list {
+      max-height: 50%;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .fav-picker-list::-webkit-scrollbar {
+      display: none;
+    }
+    .fav-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-family: "Inter", var(--font-sans);
+      cursor: grab;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .fav-picker-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .fav-picker-row.drag-over {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .fav-picker-row.dragging {
+      opacity: 0.4;
+    }
+    .fav-picker-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fav-drag-grip {
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: -1px;
+      opacity: 0.65;
+    }
+    .fav-footer-row {
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+    }
+    .fav-clear-top {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 11px;
+      font-weight: 300;
+      padding: 0 0 8px 0;
+      cursor: pointer;
+      align-self: flex-end;
+      text-align: right;
+      transition: color 0.15s ease;
+    }
+    .fav-clear-top:hover {
+      color: var(--text-primary);
+    }
+    .fav-x-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 16px;
+      font-weight: 300;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fav-x-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+    .fav-secondary-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      padding: 8px 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+    .fav-secondary-btn:hover {
+      color: var(--text-primary);
+    }
+    .fav-plus-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 22px;
+      font-weight: 300;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fav-plus-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+    .fav-picker-name {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-primary);
+    }
+    .fav-picker-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Simulación pantalla apagada / AOD (doble toque) */
+    .screen-off-overlay {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 28px 42px;
+      cursor: pointer;
+    }
+    .screen-off-overlay.active {
+      display: flex;
+    }
+    .aod-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: 0.58;
+      transition: opacity 0.25s ease;
+    }
+    .aod-clock-slot {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .aod-clock-slot .divider {
+      display: none;
+    }
+    .aod-phrase-text {
+      font-family: "Inter", var(--font-sans);
+      font-size: 16px;
+      font-weight: 200;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 260px;
+      letter-spacing: 0.01em;
+    }
+    .aod-focus-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .aod-focus-timer {
+      font-family: "Inter", var(--font-sans);
+      font-size: 56px;
+      font-weight: 200;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .aod-preview-box {
+      flex: 1;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      opacity: 0.62;
+      overflow: hidden;
+    }
+    .aod-preview-scale {
+      transform: scale(0.72);
+      transform-origin: center center;
+      width: 138%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .aod-preview-scale .divider {
+      display: none;
+    }
+    .aod-controls-bottom {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: auto;
+    }
+    .aod-time-input {
+      background: none;
+      border: none;
+      border-bottom: 1px solid #252832;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 13px;
+      font-weight: 300;
+      padding: 2px 4px;
+      outline: none;
+      color-scheme: dark;
+      font-variant-numeric: tabular-nums;
+    }
+    .screen-off-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* BOTTOM SHEETS (paneles deslizantes desde abajo) */
+    .bottom-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .bottom-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 78%;
+      z-index: 42;
+      background: #050608;
+      border-top: 1px solid #1a1d24;
+      border-radius: 24px 24px 0 0;
+      padding: 12px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .bottom-sheet::-webkit-scrollbar {
+      display: none;
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .bottom-sheet .fav-picker-list {
+      max-height: 44vh;
+    }
+    .bottom-sheet.clock-sheet {
+      max-height: 88%;
+    }
+    .bottom-sheet.clock-sheet .clock-stage {
+      min-height: 220px;
+      gap: 12px;
+      margin: 4px 0 8px;
+    }
+    .bottom-sheet.clock-sheet .clock-stage-preview {
+      height: 180px;
+    }
+    .bs-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 4px;
+      background: #2b2f3a;
+      margin: 0 auto 14px;
+      flex-shrink: 0;
+    }
+    .bs-header {
+      margin-bottom: 12px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .bs-title {
+      font-family: "Inter", var(--font-sans);
+      font-size: 22px;
+      font-weight: 200;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+    .bs-sub {
+      margin-top: 3px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    /* SELECTOR DESLIZANTE DE RELOJ (Una sola mano) */
+    .clock-picker-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 32;
+      background: #000000;
+      padding: 54px 26px 32px;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .clock-picker-drawer.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .clock-picker-header {
+      margin-bottom: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .clock-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+    .clock-stage-preview {
+      width: 100%;
+      height: 240px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .clock-stage-meta {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .clock-stage-name {
+      font-family: "Inter", var(--font-sans);
+      font-size: 24px;
+      font-weight: 200;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+    .clock-stage-count {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    /* Opciones específicas del estilo seleccionado */
+    .clock-options-bar {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .clock-opt-pill {
+      background: none;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: "Inter", var(--font-sans);
+      font-size: 12px;
+      font-weight: 300;
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .clock-opt-pill:hover {
+      color: var(--text-secondary);
+    }
+    .clock-opt-pill.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    /* Indicadores y botón abajo junto al pulgar */
+    .clock-slider-area {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+    }
+    .clock-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .clock-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #282c36;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .clock-dot.active {
+      background: #e2e5eb;
+      width: 14px;
+      border-radius: 4px;
+    }
+    .clock-apply-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: "Inter", var(--font-sans);
+      font-size: 15px;
+      font-weight: 400;
+      min-height: 44px;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .clock-apply-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.045);
+      opacity: 0.9;
+    }
+    .clock-apply-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 0;
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 0;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame" id="phone">
+    <div class="status-bar">
+      <span id="status-time">--:--</span>
+      <div class="status-icons">
+        <span>5G</span>
+        <div class="signal-bars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span>Wi-Fi</span>
+      </div>
+    </div>
+
+    <!-- Pantalla principal ultra limpia -->
+    <div class="launcher-screen" id="launcher-screen">
+      <!-- Opción 1: Editorial asimétrico + progreso del día -->
+      <div class="header-block header-editorial hidden" id="header-editorial">
+        <div class="top-row">
+          <div class="clock-ed"><span class="ed-hr">09</span><span class="ed-min">:47</span><span class="ed-sec live-sec">:00</span></div>
+          <div class="meta-ed">
+            <span class="live-date">Dom, 20 dic</span>
+            <small class="live-bat">81%</small>
+          </div>
+        </div>
+        <div class="day-progress-track" id="day-progress-track" title="Progreso del día">
+          <div class="day-progress-fill" id="day-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Opción 2: Reloj apilado vertical -->
+      <div class="header-block header-stacked hidden" id="header-stacked">
+        <div class="clock-stacked">
+          <span class="hr live-hr">09</span>
+          <span class="min live-min">47</span>
+        </div>
+        <div class="meta-stacked">
+          <span class="live-date">Dom, 20 dic</span>
+          <span class="bat live-bat">81%</span>
+        </div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 3: Ultra-fino -->
+      <div class="header-block header-focus hidden" id="header-focus">
+        <div class="clock-focus"><span class="live-full-time">09:47</span><span class="sec-sub live-sec">:00</span></div>
+        <div class="meta-focus"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 4: Bloques del día -->
+      <div class="header-block header-blocks hidden" id="header-blocks">
+        <div class="blocks-top-row">
+          <div class="clock-blocks-stacked">
+            <span class="hr live-hr">09</span>
+            <span class="min live-min">47</span>
+          </div>
+          <div class="meta-blocks-right">
+            <span class="date-txt live-date">Dom, 20 dic</span>
+            <span class="bat-txt live-bat">81%</span>
+          </div>
+        </div>
+        <div class="day-segments">
+          <div class="day-seg-col" id="seg-morning">
+            <div class="day-seg"><div class="day-seg-fill"></div></div>
+            <span class="day-seg-name">Mañana</span>
+          </div>
+          <div class="day-seg-col" id="seg-afternoon">
+            <div class="day-seg"><div class="day-seg-fill"></div></div>
+            <span class="day-seg-name">Tarde</span>
+          </div>
+          <div class="day-seg-col" id="seg-night">
+            <div class="day-seg"><div class="day-seg-fill"></div></div>
+            <span class="day-seg-name">Noche</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opción 5: Superpuesto (Overlap) -->
+      <div class="header-block header-overlap hidden" id="header-overlap">
+        <div class="clock-overlap">
+          <span class="hr live-hr">09</span>
+          <span class="min live-min">47</span>
+        </div>
+        <div class="meta-overlap"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 6: Reloj analógico grueso -->
+      <div class="header-block header-analog hidden" id="header-analog">
+        <div class="analog-wrap">
+          <svg class="analog-svg" viewBox="0 0 160 160">
+            <!-- Aro sutil -->
+            <circle cx="80" cy="80" r="74" fill="none" stroke="#181a20" stroke-width="1.5" />
+            <!-- 4 marcas cardinales discretas -->
+            <line x1="80" y1="12" x2="80" y2="17" stroke="#343842" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="148" y1="80" x2="143" y2="80" stroke="#343842" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="80" y1="148" x2="80" y2="143" stroke="#343842" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="12" y1="80" x2="17" y2="80" stroke="#343842" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Horero grueso (debajo, tono medio) -->
+            <line id="analog-hr-hand" x1="80" y1="80" x2="80" y2="44" stroke="#585e6b" stroke-width="18" stroke-linecap="round" />
+            <!-- Minutero grueso (encima, claro) -->
+            <line id="analog-min-hand" x1="80" y1="80" x2="80" y2="24" stroke="#f2f2f2" stroke-width="18" stroke-linecap="round" />
+            <!-- Segundero fino -->
+            <line id="analog-sec-hand" x1="80" y1="86" x2="80" y2="16" stroke="#858b98" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="meta-analog"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 7: Analógico completo (horas 1-12 + 60 minutos) -->
+      <div class="header-block header-analog hidden" id="header-analog-full">
+        <div class="analog-wrap" style="width: 172px; height: 172px;">
+          <svg class="analog-svg" id="analog-full-svg" viewBox="0 0 180 180">
+            <g id="analog-full-dial"></g>
+            <!-- Horero grueso -->
+            <line id="analog-full-hr" x1="90" y1="90" x2="90" y2="50" stroke="rgba(105, 112, 126, 0.9)" stroke-width="14" stroke-linecap="round" />
+            <!-- Minutero grueso -->
+            <line id="analog-full-min" x1="90" y1="90" x2="90" y2="30" stroke="rgba(242, 242, 242, 0.94)" stroke-width="14" stroke-linecap="round" />
+            <!-- Segundero fino -->
+            <line id="analog-full-sec" x1="90" y1="96" x2="90" y2="20" stroke="#9ea4b0" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="meta-analog"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 8: Dot-Matrix -->
+      <div class="header-block header-dotmatrix hidden" id="header-dotmatrix">
+        <div class="meta-dotmatrix"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <svg class="dotmatrix-svg" id="dotmatrix-svg" viewBox="0 0 340 80"></svg>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 9: Analógico Numeral (12, 3, 6, 9 gigantes) -->
+      <div class="header-block header-analog hidden" id="header-analog-numeral">
+        <div class="analog-wrap" style="width: 168px; height: 168px;">
+          <svg class="analog-svg" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="84" fill="#0d0e12" />
+            <text x="90" y="50" text-anchor="middle" fill="#323640" font-size="44" font-weight="800" font-family="Inter, sans-serif">12</text>
+            <text x="148" y="105" text-anchor="middle" fill="#323640" font-size="44" font-weight="800" font-family="Inter, sans-serif">3</text>
+            <text x="90" y="160" text-anchor="middle" fill="#323640" font-size="44" font-weight="800" font-family="Inter, sans-serif">6</text>
+            <text x="32" y="105" text-anchor="middle" fill="#323640" font-size="44" font-weight="800" font-family="Inter, sans-serif">9</text>
+            <!-- Horero -->
+            <line id="analog-num-hr" x1="90" y1="90" x2="90" y2="50" stroke="#b5bac4" stroke-width="10" stroke-linecap="round" />
+            <!-- Minutero -->
+            <line id="analog-num-min" x1="90" y1="90" x2="90" y2="26" stroke="#f2f2f2" stroke-width="6" stroke-linecap="round" />
+            <!-- Segundero fino -->
+            <line id="analog-num-sec" x1="90" y1="98" x2="90" y2="18" stroke="#9ea4b0" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="90" cy="90" r="5" fill="#f2f2f2" />
+          </svg>
+        </div>
+        <div class="meta-analog"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <!-- Opción 10: Binario (BCD) -->
+      <div class="header-block header-binary" id="header-binary">
+        <div class="binary-grid" id="binary-grid"></div>
+        <div class="meta-binary"><span class="live-date">Dom, 20 dic</span><span class="live-bat"> • 81%</span></div>
+        <div class="divider"></div>
+      </div>
+
+      <div class="menu-area" id="menu-area"></div>
+    </div>
+
+    <!-- Zona inferior para deslizar de abajo hacia arriba -->
+    <div class="swipe-zone" id="swipe-zone" title="Desliza hacia arriba o haz clic para buscar">
+      <span class="swipe-hint">Desliza ↑ para buscar</span>
+      <div class="gesture-bar"></div>
+    </div>
+
+    <!-- Indicadores sutiles en los bordes -->
+    <div class="edge-control-hint" id="edge-control-hint" title="Desliza → o haz clic para abrir Control y Ajustes"></div>
+    <div class="edge-apps-hint" id="edge-apps-hint" title="Desliza ← o haz clic para ver todas las apps"></div>
+
+    <!-- Panel izquierdo: Control y Ajustes (deslizando de izquierda a derecha) -->
+    <div class="control-drawer" id="control-drawer">
+      <div class="control-header" title="Toca para cerrar">
+        <div class="apps-editorial-title">Control</div>
+        <div class="apps-editorial-sub">Uso consciente y ajustes del lanzador</div>
+      </div>
+
+      <!-- 1. Pulso de uso -->
+      <div class="pulse-row">
+        <div class="pulse-item">
+          <span class="pulse-val" id="pulse-unlocks">14</span>
+          <span class="pulse-lbl">Desbloqueos hoy</span>
+        </div>
+        <div class="pulse-item" style="text-align: right;">
+          <span class="pulse-val">1h 18m</span>
+          <span class="pulse-lbl">Tiempo de pantalla</span>
+        </div>
+      </div>
+
+      <!-- 2. Intención / Actividades del día -->
+      <div class="tasks-section">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <div class="section-kicker" id="control-tasks-kicker" style="margin-bottom: 0;">Actividades (3)</div>
+          <button class="fav-clear-top" id="tasks-clear-done-btn" style="padding: 0; display: none;">Limpiar hechas</button>
+        </div>
+        <div class="task-list" id="task-list"></div>
+        <div class="task-add-wrap">
+          <input type="text" class="task-add-input" id="task-add-input" placeholder="+ Añadir actividad..." maxlength="48" />
+        </div>
+      </div>
+
+      <!-- 3. Ajustes del lanzador (junto al pulgar) -->
+      <div class="settings-section">
+        <div class="section-kicker" style="margin-bottom: 2px;">Bienestar</div>
+        <button class="setting-row" id="set-focus-btn">
+          <span class="setting-name">Modo Enfoque</span>
+          <span class="toggle-pill" id="set-focus-val">No</span>
+        </button>
+        <button class="setting-row" id="set-pause-btn">
+          <span class="setting-name">Pausa consciente</span>
+          <span class="toggle-pill on" id="set-pause-val">Sí</span>
+        </button>
+        <button class="setting-row" id="set-pause-apps-btn">
+          <span class="setting-name">Apps con pausa</span>
+          <span class="setting-val" id="set-pause-apps-val">3 apps ›</span>
+        </button>
+        <div class="section-kicker" style="margin-top: 8px; margin-bottom: 2px;">Personalización</div>
+        <button class="setting-row" id="set-favs-btn">
+          <span class="setting-name">Favoritas</span>
+          <span class="setting-val" id="set-favs-val">7/7 ›</span>
+        </button>
+        <button class="setting-row" id="set-clock-btn">
+          <span class="setting-name">Estilo de reloj</span>
+          <span class="setting-val" id="set-clock-val">Binario ›</span>
+        </button>
+        <button class="setting-row" id="set-aod-btn">
+          <span class="setting-name">AOD</span>
+          <span class="setting-val" id="set-aod-val">Reloj ›</span>
+        </button>
+        <button class="setting-row" id="set-dtap-btn">
+          <span class="setting-name">Doble toque en inicio</span>
+          <span class="setting-val" id="set-dtap-val">Bloquear / AOD ›</span>
+        </button>
+        <button class="setting-row" id="set-autoopen-btn">
+          <span class="setting-name">Abrir única coincidencia</span>
+          <span class="toggle-pill" id="set-autoopen-val">No</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cajón lateral de Todas las Apps (deslizando de derecha a izquierda) -->
+    <div class="apps-drawer" id="apps-drawer">
+      <div class="apps-drawer-header" title="Toca para cerrar">
+        <div>
+          <div class="apps-editorial-title">Aplicaciones</div>
+          <div class="apps-editorial-sub">Al alcance de una sola mano</div>
+        </div>
+      </div>
+
+      <div class="fav-picker-spacer"></div>
+
+      <div class="apps-content" id="apps-content"></div>
+
+      <div class="apps-feedback-slot">
+        <span class="apps-feedback-badge" id="apps-feedback-badge"></span>
+      </div>
+
+      <div class="apps-view-tabs">
+        <button class="apps-view-tab active" data-view="categories">Categorías</button>
+        <button class="apps-view-tab" data-view="az">Índice A–Z</button>
+        <button class="apps-view-tab" data-view="thumb">Por uso</button>
+      </div>
+      <div class="return-favs-bar" id="return-favs-bar">
+        <button class="clock-apply-btn" id="return-favs-btn">Listo</button>
+      </div>
+    </div>
+
+    <!-- Buscador anclado abajo -->
+    <div class="search-drawer" id="search-drawer">
+      <div class="search-close-area" id="search-close-area" title="Toca para cerrar">
+        <div class="search-editorial-title">Búsqueda</div>
+        <div class="search-editorial-sub">Encuentra apps, ajustes y archivos al instante</div>
+      </div>
+
+      <div class="search-bottom-stack">
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <div class="search-input-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          class="search-input"
+          id="search-input"
+          placeholder="Buscar apps, ajustes, archivos..."
+          autocomplete="off"
+        />
+        <button class="search-clear" id="search-clear">✕</button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Selector deslizante de estilos de reloj -->
+    <div class="bottom-sheet clock-sheet" id="clock-picker-drawer">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Reloj</div>
+        <div class="bs-sub">Desliza ← o → para ver cada estilo</div>
+      </div>
+
+      <div class="clock-stage">
+        <div class="clock-stage-preview" id="clock-stage-preview"></div>
+        <div class="clock-stage-meta">
+          <div class="clock-stage-name" id="clock-stage-name">Binario</div>
+          <div class="clock-stage-count" id="clock-stage-count">10 / 10</div>
+        </div>
+      </div>
+
+      <div class="clock-slider-area">
+        <div class="clock-options-bar" id="clock-options-bar"></div>
+        <div class="clock-dots" id="clock-dots"></div>
+        <button class="clock-apply-btn" id="clock-apply-btn">Aplicar estilo</button>
+      </div>
+    </div>
+
+    <!-- Backdrop compartido para Bottom Sheets -->
+    <div class="bottom-sheet-backdrop" id="bottom-sheet-backdrop"></div>
+
+    <!-- Bottom Sheet: Favoritas -->
+    <div class="bottom-sheet" id="fav-picker-drawer">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Favoritas</div>
+        <div class="bs-sub" id="fav-picker-sub">7/7 en inicio</div>
+      </div>
+      <div class="fav-picker-list" id="fav-picker-list"></div>
+      <div class="fav-footer-row">
+        <span></span>
+        <button class="clock-apply-btn" id="fav-picker-done" style="font-weight: 400;">Listo</button>
+        <button class="fav-plus-btn" id="fav-picker-plus" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+      </div>
+    </div>
+
+    <!-- Confirmación para cancelar Modo Enfoque -->
+    <div class="pause-overlay" id="focus-cancel-overlay">
+      <div class="pause-app">Modo Enfoque</div>
+      <div class="pause-msg">¿Terminar la sesión actual?</div>
+      <button class="pause-enter-btn" id="focus-confirm-no">Seguir enfocado</button>
+      <button class="pause-cancel-btn" id="focus-confirm-yes">Terminar sesión</button>
+    </div>
+
+    <!-- Overlay de Pausa Consciente -->
+    <div class="pause-overlay" id="pause-overlay">
+      <div class="pause-app" id="pause-app-name">WhatsApp</div>
+      <div class="pause-msg" id="pause-msg" style="margin-bottom: 8px;">Elige tu tiempo en WhatsApp</div>
+      <div class="apps-editorial-sub" id="pause-usage-sub" style="margin-bottom: 20px;">Hoy: 28 min</div>
+      <button class="pomodoro-cycle-btn" id="pause-time-cycle" style="font-size: 16px; margin-bottom: 22px; padding: 4px 6px;">5 min ▾</button>
+      <button class="pause-enter-btn" id="pause-enter-btn">Entrar</button>
+      <button class="pause-cancel-btn" id="pause-cancel-btn">Cancelar</button>
+    </div>
+
+    <!-- Bottom Sheet: Apps con Pausa Consciente -->
+    <div class="bottom-sheet" id="pause-apps-drawer">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Apps con pausa</div>
+        <div class="bs-sub" id="pause-apps-sub">3 activas</div>
+      </div>
+      <div class="fav-picker-list" id="pause-apps-list"></div>
+      <div class="fav-footer-row">
+        <span></span>
+        <button class="clock-apply-btn" id="pause-apps-done" style="font-weight: 400;">Listo</button>
+        <button class="fav-plus-btn" id="pause-apps-plus" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Doble Toque en Inicio -->
+    <div class="bottom-sheet" id="dtap-drawer">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Doble toque</div>
+        <div class="bs-sub">Acción al tocar dos veces en Inicio</div>
+      </div>
+      <div id="dtap-options-list"></div>
+      <button class="clock-apply-btn" id="dtap-done-btn" style="font-weight: 400; margin-top: 10px;">Listo</button>
+    </div>
+
+    <!-- Configuración de Always on Display -->
+    <div class="clock-picker-drawer" id="aod-picker-drawer">
+      <div class="clock-picker-header" title="Toca para cerrar">
+        <div class="apps-editorial-title" style="font-size: 30px;">Always on Display</div>
+        <div class="apps-editorial-sub">Pantalla siempre activa</div>
+      </div>
+
+      <div class="aod-preview-box">
+        <div class="aod-preview-scale" id="aod-live-preview"></div>
+      </div>
+
+      <div class="aod-controls-bottom">
+        <div class="section-kicker" style="padding-left: 8px; margin-bottom: 2px;">General</div>
+        <button class="setting-row" id="aod-toggle-btn">
+          <span class="setting-name">Activar</span>
+          <span class="toggle-pill on" id="aod-toggle-val">Sí</span>
+        </button>
+        <button class="setting-row" id="aod-schedule-btn">
+          <span class="setting-name">Horario</span>
+          <span class="setting-val" id="aod-schedule-val">Siempre ›</span>
+        </button>
+
+        <div class="section-kicker" style="padding-left: 8px; margin-top: 8px; margin-bottom: 2px;">Reloj</div>
+        <button class="setting-row" id="aod-clock-toggle-btn">
+          <span class="setting-name">Mostrar reloj</span>
+          <span class="toggle-pill on" id="aod-clock-toggle-val">Sí</span>
+        </button>
+        <button class="setting-row" id="aod-style-btn">
+          <span class="setting-name">Estilo</span>
+          <span class="setting-val" id="aod-style-val">Igual al inicio ›</span>
+        </button>
+
+        <div class="section-kicker" style="padding-left: 8px; margin-top: 8px; margin-bottom: 2px;">Frase</div>
+        <button class="setting-row" id="aod-phrase-row">
+          <span class="setting-name">Texto y estilo</span>
+          <span class="setting-val" id="aod-phrase-summary">Ninguna ›</span>
+        </button>
+
+        <button class="clock-apply-btn" id="aod-done-btn" style="font-weight: 400; margin-top: 8px;">Listo</button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet: Horario AOD -->
+    <div class="bottom-sheet" id="aod-schedule-sheet">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Horario</div>
+        <div class="bs-sub">Define cuándo se muestra la pantalla activa</div>
+      </div>
+      <button class="setting-row" id="aod-sched-mode-btn">
+        <span class="setting-name">Activación</span>
+        <span class="setting-val" id="aod-sched-mode-val">Siempre ▾</span>
+      </button>
+      <div id="aod-schedule-range" style="display: none; flex-direction: column; gap: 2px; padding-top: 4px;">
+        <button class="setting-row" id="aod-from-btn">
+          <span class="setting-name">Desde</span>
+          <span class="setting-val" id="aod-from-val">22:00 ▾</span>
+        </button>
+        <div id="aod-from-stepper-slot">
+          <div id="aod-time-stepper" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 14px; color: var(--text-primary);">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
+                <button class="fav-x-btn" id="aod-hr-minus" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">22</span>
+                <button class="fav-x-btn" id="aod-hr-plus" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+              </span>
+              <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
+            </div>
+            <span style="color: var(--text-muted); font-size:24px; font-weight:200; padding-bottom: 18px;">:</span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
+                <button class="fav-x-btn" id="aod-min-minus" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">00</span>
+                <button class="fav-x-btn" id="aod-min-plus" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+              </span>
+              <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
+            </div>
+          </div>
+        </div>
+        <div style="border-top: 1px solid #14161c; margin: 2px 8px;"></div>
+        <button class="setting-row" id="aod-to-btn">
+          <span class="setting-name">Hasta</span>
+          <span class="setting-val" id="aod-to-val">07:00 ›</span>
+        </button>
+        <div id="aod-to-stepper-slot"></div>
+      </div>
+      <button class="clock-apply-btn" id="aod-stepper-done" style="font-weight: 400; margin-top: 12px;">Listo</button>
+    </div>
+
+    <!-- Bottom Sheet: Frase AOD -->
+    <div class="bottom-sheet" id="aod-phrase-sheet">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Frase</div>
+        <div class="bs-sub">Personaliza el texto y su tipografía</div>
+      </div>
+      <div class="task-add-wrap" style="margin: 2px 8px 8px;">
+        <input type="text" class="task-add-input" id="aod-phrase-input" placeholder="Frase (usa *texto*)..." maxlength="80" />
+      </div>
+      <div id="aod-phrase-tools" style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px;">
+        <button class="setting-row" id="aod-size-btn">
+          <span class="setting-name">Tamaño</span>
+          <span class="setting-val" id="aod-size-val">Mediano ▾</span>
+        </button>
+        <button class="setting-row" id="aod-weight-btn">
+          <span class="setting-name">Grosor</span>
+          <span class="setting-val" id="aod-weight-val">Superfino ▾</span>
+        </button>
+        <button class="setting-row" id="aod-italic-btn">
+          <span class="setting-name">Estilo</span>
+          <span class="setting-val" id="aod-italic-val">Normal ▾</span>
+        </button>
+        <button class="setting-row" id="aod-align-btn">
+          <span class="setting-name">Alineación</span>
+          <span class="setting-val" id="aod-align-val">Centro ▾</span>
+        </button>
+      </div>
+      <button class="clock-apply-btn" id="aod-phrase-confirm-btn" style="font-weight: 400;">Listo</button>
+    </div>
+
+    <!-- Bottom Sheet: Estilo de reloj en AOD -->
+    <div class="bottom-sheet" id="aod-style-sheet">
+      <div class="bs-handle"></div>
+      <div class="bs-header" title="Toca para cerrar">
+        <div class="bs-title">Estilo en AOD</div>
+        <div class="bs-sub">Elige el reloj para la pantalla activa</div>
+      </div>
+      <div class="fav-picker-list" id="aod-style-list"></div>
+      <button class="clock-apply-btn" id="aod-style-done" style="font-weight: 400; margin-top: 8px;">Listo</button>
+    </div>
+
+    <!-- Pantalla apagada / AOD simulado (doble toque) -->
+    <div class="screen-off-overlay" id="screen-off-overlay">
+      <span></span>
+      <div class="aod-stage" id="aod-stage"></div>
+      <span class="screen-off-hint" id="screen-off-hint">Toca para encender</span>
+    </div>
+
+    <!-- App abierta simulada -->
+    <div class="mock-app-screen" id="mock-app-screen">
+      <div class="mock-app-title" id="mock-app-title">Teléfono</div>
+      <div class="mock-app-sub">Aplicación abierta.</div>
+      <button class="back-home-btn" id="back-home-btn">Volver al inicio</button>
+    </div>
+  </div>
+
+  <script>
+    const favoriteApps = [
+      "Teléfono",
+      "WhatsApp",
+      "Mensajes",
+      "Maps",
+      "Notas",
+      "Spotify",
+      "Cámara"
+    ];
+
+    const phone = document.getElementById("phone");
+    const launcherScreen = document.getElementById("launcher-screen");
+    const menuArea = document.getElementById("menu-area");
+    const swipeZone = document.getElementById("swipe-zone");
+    const searchDrawer = document.getElementById("search-drawer");
+    const searchCloseArea = document.getElementById("search-close-area");
+    const searchResults = document.getElementById("search-results");
+    const searchInput = document.getElementById("search-input");
+    const searchClear = document.getElementById("search-clear");
+    const mockAppScreen = document.getElementById("mock-app-screen");
+    const mockAppTitle = document.getElementById("mock-app-title");
+    const backHomeBtn = document.getElementById("back-home-btn");
+
+    // Índice universal del superbuscador
+    const searchIndex = [
+      // Apps
+      { type: "Apps", title: "Teléfono", sub: "Comunicación", action: "Abrir" },
+      { type: "Apps", title: "Mensajes", sub: "Comunicación", action: "Abrir" },
+      { type: "Apps", title: "WhatsApp", sub: "Comunicación", action: "Abrir" },
+      { type: "Apps", title: "Calculadora", sub: "Herramientas", action: "Abrir" },
+      { type: "Apps", title: "Cámara", sub: "Herramientas", action: "Abrir" },
+      { type: "Apps", title: "Ajustes", sub: "Sistema", action: "Abrir" },
+      { type: "Apps", title: "Spotify", sub: "Multimedia", action: "Abrir" },
+      { type: "Apps", title: "YouTube", sub: "Multimedia", action: "Abrir" },
+      { type: "Apps", title: "Maps", sub: "Navegación", action: "Abrir" },
+      { type: "Apps", title: "Notas", sub: "Productividad", action: "Abrir" },
+      { type: "Apps", title: "Calendario", sub: "Productividad", action: "Abrir" },
+      { type: "Apps", title: "Archivos", sub: "Productividad", action: "Abrir" },
+
+      // Ajustes del sistema
+      { type: "Ajustes", title: "Wi-Fi", sub: "Red e Internet • Conectado", action: "Ajuste" },
+      { type: "Ajustes", title: "Bluetooth", sub: "Dispositivos conectados • Activo", action: "Ajuste" },
+      { type: "Ajustes", title: "Modo No Molestar", sub: "Notificaciones y silencio", action: "Ajuste" },
+      { type: "Ajustes", title: "Brillo y pantalla", sub: "Pantalla • Modo oscuro", action: "Ajuste" },
+      { type: "Ajustes", title: "Batería", sub: "81% • Ahorro desactivado", action: "Ajuste" },
+      { type: "Ajustes", title: "Notificaciones", sub: "Control de interrupciones", action: "Ajuste" },
+      { type: "Ajustes", title: "Aplicaciones predeterminadas", sub: "Launcher, navegador", action: "Ajuste" },
+
+      // Archivos locales
+      { type: "Archivos", title: "Boceto_Launcher.jpg", sub: "Descargas • 249 KB", action: "Ver" },
+      { type: "Archivos", title: "Ideas_Productividad.pdf", sub: "Documentos • 1.2 MB", action: "PDF" },
+      { type: "Archivos", title: "Presupuesto_2027.xlsx", sub: "Trabajo • 84 KB", action: "Hoja" },
+      { type: "Archivos", title: "Notas_Reunion.txt", sub: "Notas • Hoy", action: "Texto" },
+
+      // Contactos
+      { type: "Contactos", title: "Ana Pérez", sub: "Llamar o WhatsApp", action: "Contacto" },
+      { type: "Contactos", title: "Carlos (Trabajo)", sub: "Llamar o Correo", action: "Contacto" },
+      { type: "Contactos", title: "Mamá", sub: "Favorito", action: "Contacto" },
+
+      // Acciones rápidas
+      { type: "Acciones", title: "Temporizador de enfoque (25 min)", sub: "Iniciar sesión sin distracciones", action: "Ejecutar" },
+      { type: "Acciones", title: "Nueva nota rápida", sub: "Captura sin abrir el menú", action: "Crear" }
+    ];
+
+    const categoryOrder = ["Apps", "Ajustes", "Archivos", "Contactos", "Acciones"];
+    let firstMatchItem = null;
+
+    function highlightMatch(text, query) {
+      if (!query) return text;
+      const idx = text.toLowerCase().indexOf(query.toLowerCase());
+      if (idx === -1) return text;
+      const before = text.slice(0, idx);
+      const match = text.slice(idx, idx + query.length);
+      const after = text.slice(idx + query.length);
+      return `${before}<mark>${match}</mark>${after}`;
+    }
+
+    const appNotifications = {
+      "WhatsApp": 3,
+      "Mensajes": 1,
+      "Correo": 2
+    };
+
+    const appAliases = {};
+    const consciousPauseApps = new Set(["WhatsApp", "YouTube", "Instagram"]);
+    const appUsageMinutes = {
+      WhatsApp: 28,
+      YouTube: 42,
+      Instagram: 19,
+      Spotify: 35,
+      Maps: 12,
+      Correo: 18
+    };
+    let autoOpenSingleSearch = false;
+    let autoOpenTimer = null;
+
+    function formatAppLabel(name, highlightMode = false) {
+      const displayName = (!highlightMode && appAliases[name]) ? appAliases[name] : name;
+      const isHighlighted = highlightMode === "pause"
+        ? consciousPauseApps.has(name)
+        : (highlightMode && favoriteApps.includes(name));
+      const hasNotif = Boolean(appNotifications[name]);
+      const cls = isHighlighted ? `fav-app-highlight${hasNotif ? " has-notif" : ""}` : "";
+      const badge = hasNotif ? `<span class="notif-badge"></span>` : "";
+      if (!cls && !badge) return displayName;
+      return `<span class="app-name-wrap ${cls}">${displayName}${badge}</span>`;
+    }
+    let focusModeEnabled = false;
+    let focusDurationMins = 25;
+    let focusBreakMins = 5;
+    let focusPhase = "work"; // "work" | "break"
+    let focusSecondsLeft = 25 * 60;
+    let focusPaused = false;
+
+    function updateHeaderVisibility() {
+      Object.entries(headers).forEach(([k, el]) => {
+        el.classList.toggle("hidden", focusModeEnabled || k !== currentClockKey);
+      });
+      edgeAppsHint.style.display = focusModeEnabled ? "none" : "";
+      edgeControlHint.style.display = focusModeEnabled ? "none" : "";
+      const hint = swipeZone.querySelector(".swipe-hint");
+      if (hint) {
+        hint.textContent = focusModeEnabled ? "Toca aquí para cancelar enfoque" : "Desliza ↑ para buscar";
+      }
+    }
+
+    function exitFocusMode() {
+      focusModeEnabled = false;
+      focusPaused = false;
+      focusPhase = "work";
+      setFocusVal.textContent = "No";
+      setFocusVal.classList.remove("on");
+      renderMenu();
+    }
+
+    let isReorderingHomeFav = false;
+
+    function attachLiveReorder({ container, item, itemSelector, idx, onCommit, onLongPress, ignoreSelector, onTap }) {
+      let lpTimer = null;
+      let lpFired = false;
+      let startY = 0;
+      let dragging = false;
+      let items = [];
+      let origCenters = [];
+      let rowStep = 0;
+      let targetIdx = idx;
+
+      const onStart = (clientY, target) => {
+        if (ignoreSelector && target.closest(ignoreSelector)) return false;
+        lpFired = false;
+        dragging = false;
+        startY = clientY;
+        targetIdx = idx;
+        if (onLongPress) {
+          lpTimer = setTimeout(() => {
+            if (!dragging) {
+              lpFired = true;
+              onLongPress();
+            }
+          }, 450);
+        }
+        return true;
+      };
+
+      const onMove = clientY => {
+        const dy = clientY - startY;
+        if (!dragging && Math.abs(dy) > 8) {
+          if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+          dragging = true;
+          isReorderingHomeFav = true;
+          items = Array.from(container.querySelectorAll(itemSelector));
+          origCenters = items.map(el => {
+            const r = el.getBoundingClientRect();
+            return r.top + r.height / 2;
+          });
+          rowStep = items.length > 1
+            ? Math.abs(origCenters[1] - origCenters[0])
+            : item.getBoundingClientRect().height;
+          item.style.position = "relative";
+          item.style.zIndex = "10";
+          item.style.transition = "none";
+          item.style.background = "rgba(255, 255, 255, 0.06)";
+          items.forEach((el, i) => {
+            if (i !== idx) el.style.transition = "transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)";
+          });
+        }
+        if (!dragging) return;
+        item.style.transform = `translateY(${dy}px) scale(1.03)`;
+        const draggedCenter = origCenters[idx] + dy;
+        let nextIdx = idx;
+        for (let i = 0; i < origCenters.length; i++) {
+          if (i > idx && draggedCenter > origCenters[i]) nextIdx++;
+          else if (i < idx && draggedCenter < origCenters[i]) nextIdx--;
+        }
+        targetIdx = Math.max(0, Math.min(items.length - 1, nextIdx));
+        items.forEach((el, i) => {
+          if (i === idx) return;
+          if (idx < i && i <= targetIdx) el.style.transform = `translateY(${-rowStep}px)`;
+          else if (targetIdx <= i && i < idx) el.style.transform = `translateY(${rowStep}px)`;
+          else el.style.transform = "translateY(0)";
+        });
+      };
+
+      const onEnd = () => {
+        if (lpTimer) {
+          clearTimeout(lpTimer);
+          lpTimer = null;
+        }
+        if (!dragging) return;
+        dragging = false;
+        const snapY = (targetIdx - idx) * rowStep;
+        item.style.transition = "transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1)";
+        item.style.transform = `translateY(${snapY}px) scale(1)`;
+        setTimeout(() => {
+          items.forEach(el => {
+            el.style.transition = "";
+            el.style.transform = "";
+            el.style.position = "";
+            el.style.zIndex = "";
+            el.style.background = "";
+          });
+          if (targetIdx !== idx) onCommit(idx, targetIdx);
+          setTimeout(() => { isReorderingHomeFav = false; }, 30);
+        }, 160);
+      };
+
+      item.addEventListener("mousedown", e => {
+        if (!onStart(e.clientY, e.target)) return;
+        const mm = ev => onMove(ev.clientY);
+        const mu = () => {
+          window.removeEventListener("mousemove", mm);
+          window.removeEventListener("mouseup", mu);
+          onEnd();
+        };
+        window.addEventListener("mousemove", mm);
+        window.addEventListener("mouseup", mu);
+      });
+      item.addEventListener("touchstart", e => onStart(e.touches[0].clientY, e.target), { passive: true });
+      item.addEventListener("touchmove", e => onMove(e.touches[0].clientY), { passive: true });
+      item.addEventListener("touchend", onEnd);
+      item.addEventListener("touchcancel", onEnd);
+
+      if (onTap) {
+        item.onclick = () => {
+          if (lpFired || isReorderingHomeFav) {
+            lpFired = false;
+            return;
+          }
+          onTap();
+        };
+      }
+    }
+
+    function renderMenu() {
+      menuArea.innerHTML = "";
+      updateHeaderVisibility();
+
+      if (focusModeEnabled) {
+        const totalFocus = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+        const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, "0");
+        const s = String(focusSecondsLeft % 60).padStart(2, "0");
+        const pct = Math.max(0, (focusSecondsLeft / totalFocus) * 100);
+
+        const wrap = document.createElement("div");
+        wrap.className = "focus-home-wrap";
+
+        const topGroup = document.createElement("div");
+        topGroup.className = "focus-pomodoro-group";
+
+        const phaseLbl = document.createElement("div");
+        phaseLbl.className = "pomodoro-phase-lbl";
+        phaseLbl.id = "pomodoro-phase-lbl";
+        phaseLbl.textContent = focusPhase === "work" ? "Enfoque" : "Descanso";
+        topGroup.appendChild(phaseLbl);
+
+        const timerEl = document.createElement("div");
+        timerEl.className = "focus-home-timer";
+        timerEl.id = "focus-home-timer";
+        timerEl.textContent = `${m}:${s}`;
+        topGroup.appendChild(timerEl);
+
+        const track = document.createElement("div");
+        track.className = "focus-home-track";
+        track.innerHTML = `<div class="focus-home-fill" id="focus-home-fill" style="width:${pct}%"></div>`;
+        topGroup.appendChild(track);
+
+        // Controles minimalistas justo debajo de la barra: Pausar y Reiniciar
+        const controls = document.createElement("div");
+        controls.className = "pomodoro-controls";
+
+        const pauseBtn = document.createElement("button");
+        pauseBtn.className = "pomodoro-ctrl-btn";
+        pauseBtn.innerHTML = focusPaused
+          ? `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>Reanudar</span>`
+          : `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.2" height="8" rx="0.8"/><rect x="7.3" y="2" width="2.2" height="8" rx="0.8"/></svg><span>Pausar</span>`;
+        pauseBtn.onclick = () => {
+          focusPaused = !focusPaused;
+          renderMenu();
+        };
+
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "pomodoro-ctrl-btn";
+        resetBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reiniciar</span>`;
+        resetBtn.onclick = () => {
+          focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+          focusPaused = false;
+          renderMenu();
+        };
+
+        controls.appendChild(pauseBtn);
+        controls.appendChild(resetBtn);
+        topGroup.appendChild(controls);
+
+        // Selector minimalista sin botones: toca para ciclar tiempos
+        const cycleRow = document.createElement("div");
+        cycleRow.className = "pomodoro-cycle-row";
+
+        const workCycleBtn = document.createElement("button");
+        workCycleBtn.className = "pomodoro-cycle-btn";
+        workCycleBtn.title = "Toca para cambiar duración de enfoque";
+        workCycleBtn.textContent = `${focusDurationMins}m enfoque ▾`;
+        workCycleBtn.onclick = () => {
+          const workOpts = [15, 25, 45, 60];
+          const next = workOpts[(workOpts.indexOf(focusDurationMins) + 1) % workOpts.length];
+          focusDurationMins = next;
+          if (focusPhase === "work") focusSecondsLeft = next * 60;
+          focusPaused = false;
+          renderMenu();
+        };
+
+        const sep = document.createElement("span");
+        sep.textContent = "·";
+
+        const breakCycleBtn = document.createElement("button");
+        breakCycleBtn.className = "pomodoro-cycle-btn";
+        breakCycleBtn.title = "Toca para cambiar duración de pausa";
+        breakCycleBtn.textContent = `${focusBreakMins}m pausa ▾`;
+        breakCycleBtn.onclick = () => {
+          const breakOpts = [5, 10, 15];
+          const next = breakOpts[(breakOpts.indexOf(focusBreakMins) + 1) % breakOpts.length];
+          focusBreakMins = next;
+          if (focusPhase === "break") focusSecondsLeft = next * 60;
+          renderMenu();
+        };
+
+        cycleRow.appendChild(workCycleBtn);
+        cycleRow.appendChild(breakCycleBtn);
+        topGroup.appendChild(cycleRow);
+        wrap.appendChild(topGroup);
+
+        const tasksBlock = document.createElement("div");
+        tasksBlock.className = "focus-home-tasks-block";
+        tasksBlock.innerHTML = `<div class="section-kicker">Actividades (${dailyTasks.length})</div>`;
+
+        const tasksBox = document.createElement("div");
+        tasksBox.className = "focus-home-tasks";
+        dailyTasks.forEach(t => {
+          const btn = document.createElement("button");
+          btn.className = `task-item ${t.done ? "done" : ""}`;
+          btn.innerHTML = `<span class="task-check">${t.done ? "✓" : ""}</span><span>${t.text}</span>`;
+          btn.onclick = () => {
+            t.done = !t.done;
+            renderMenu();
+            renderTasks();
+          };
+          tasksBox.appendChild(btn);
+        });
+        tasksBlock.appendChild(tasksBox);
+
+        const focusAddWrap = document.createElement("div");
+        focusAddWrap.className = "focus-add-wrap";
+        const focusAddInput = document.createElement("input");
+        focusAddInput.type = "text";
+        focusAddInput.className = "focus-add-input";
+        focusAddInput.placeholder = "+ Añadir actividad...";
+        focusAddInput.maxLength = 48;
+        focusAddInput.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            const txt = focusAddInput.value.trim();
+            if (!txt) return;
+            dailyTasks.push({ text: txt, done: false });
+            focusAddInput.value = "";
+            renderMenu();
+            renderTasks();
+          }
+        });
+        focusAddWrap.appendChild(focusAddInput);
+        tasksBlock.appendChild(focusAddWrap);
+        wrap.appendChild(tasksBlock);
+
+        menuArea.appendChild(wrap);
+        return;
+      }
+
+      favoriteApps.slice(0, 7).forEach((appName, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "fav-app-btn";
+        btn.dataset.favIdx = idx;
+        btn.innerHTML = formatAppLabel(appName);
+        attachLiveReorder({
+          container: menuArea,
+          item: btn,
+          itemSelector: ".fav-app-btn",
+          idx,
+          onCommit: (from, to) => {
+            const [moved] = favoriteApps.splice(from, 1);
+            favoriteApps.splice(to, 0, moved);
+            renderMenu();
+          },
+          onLongPress: openFavPicker,
+          onTap: () => openItem(appName, "Favorita • Acceso directo")
+        });
+        menuArea.appendChild(btn);
+      });
+    }
+
+    function renderSearch(query = "") {
+      const q = query.trim().toLowerCase();
+      searchClear.classList.toggle("visible", q.length > 0);
+      firstMatchItem = null;
+
+      const inner = document.createElement("div");
+      inner.className = "search-results-inner";
+
+      if (autoOpenTimer) {
+        clearTimeout(autoOpenTimer);
+        autoOpenTimer = null;
+      }
+
+      if (!q) {
+        // Sin texto: muestra solo accesos frecuentes discretos
+        const group = document.createElement("div");
+        group.className = "result-group";
+        group.innerHTML = `<div class="result-group-title"><span>Recientes</span></div>`;
+        ["WhatsApp", "Notas", "Wi-Fi", "Ideas_Productividad.pdf"].forEach(name => {
+          const item = searchIndex.find(x => x.title === name);
+          if (!item) return;
+          group.appendChild(createResultButton(item, ""));
+        });
+        inner.appendChild(group);
+        searchResults.innerHTML = "";
+        searchResults.appendChild(inner);
+        return;
+      }
+
+      // Acciones instantáneas en Búsqueda (calculadora, + actividad, temporizador)
+      const quickActions = [];
+      firstQuickAction = null;
+      const rawTrim = query.trim();
+      if (/^[\d\s+\-*/().]+$/.test(rawTrim) && /[+\-*/]/.test(rawTrim) && /\d/.test(rawTrim)) {
+        try {
+          const res = Function(`"use strict"; return (${rawTrim})`)();
+          if (typeof res === "number" && Number.isFinite(res)) {
+            const formatted = Number.isInteger(res) ? String(res) : String(Number(res.toFixed(4)));
+            quickActions.push({
+              title: `= ${formatted}`,
+              sub: `Resultado de ${rawTrim}`,
+              onRun: () => openItem(`= ${formatted}`, `Cálculo rápido: ${rawTrim}`)
+            });
+          }
+        } catch (_) {}
+      }
+      if (rawTrim.startsWith("+") && rawTrim.slice(1).trim().length > 0) {
+        const taskTxt = rawTrim.slice(1).trim().slice(0, 48);
+        quickActions.push({
+          title: `Añadir "${taskTxt}"`,
+          sub: "Nueva actividad en Control",
+          onRun: () => {
+            dailyTasks.push({ text: taskTxt, done: false });
+            renderTasks();
+            if (focusModeEnabled) renderMenu();
+            closeSearch();
+          }
+        });
+      }
+      const timerMatch = rawTrim.match(/^(\d{1,3})\s*(m|min)$/i);
+      if (timerMatch) {
+        const minsVal = Math.max(1, Math.min(180, Number(timerMatch[1])));
+        const runFocusFromSearch = () => {
+          focusDurationMins = minsVal;
+          focusModeEnabled = true;
+          focusPhase = "work";
+          focusSecondsLeft = minsVal * 60;
+          focusPaused = false;
+          setFocusVal.textContent = "Sí";
+          setFocusVal.classList.add("on");
+          closeSearch();
+          if (typeof closeControlDrawer === "function") closeControlDrawer();
+          renderMenu();
+        };
+        quickActions.push({
+          title: `Enfoque de ${minsVal} min`,
+          sub: autoOpenSingleSearch ? "Activando sesión Pomodoro..." : "Toca para iniciar sesión Pomodoro",
+          onRun: runFocusFromSearch
+        });
+        if (autoOpenSingleSearch) {
+          autoOpenTimer = setTimeout(() => {
+            if (searchDrawer.classList.contains("open")) runFocusFromSearch();
+          }, 220);
+        }
+      }
+
+      const matches = searchIndex.filter(item =>
+        item.title.toLowerCase().includes(q) ||
+        item.sub.toLowerCase().includes(q) ||
+        item.type.toLowerCase().includes(q) ||
+        (appAliases[item.title] && appAliases[item.title].toLowerCase().includes(q))
+      );
+
+      searchResults.innerHTML = "";
+      if (quickActions.length === 0 && matches.length === 0) {
+        searchResults.innerHTML = '<div class="search-empty">Sin coincidencias en el dispositivo</div>';
+        return;
+      }
+
+      if (quickActions.length > 0) {
+        firstQuickAction = quickActions[0];
+        const qGroup = document.createElement("div");
+        qGroup.className = "result-group";
+        qGroup.innerHTML = `<div class="result-group-title"><span>Acción rápida</span></div>`;
+        quickActions.forEach(qa => {
+          const btn = document.createElement("button");
+          btn.className = "search-result-item selected";
+          btn.innerHTML = `<div class="result-main"><span class="result-title">${qa.title}</span><span class="result-sub">${qa.sub}</span></div>`;
+          btn.onclick = qa.onRun;
+          qGroup.appendChild(btn);
+        });
+        inner.appendChild(qGroup);
+      }
+
+      categoryOrder.forEach(catName => {
+        const items = matches.filter(m => m.type === catName);
+        if (items.length === 0) return;
+
+        const group = document.createElement("div");
+        group.className = "result-group";
+        group.innerHTML = `<div class="result-group-title"><span>${catName}</span><span>${items.length}</span></div>`;
+
+        items.forEach(item => {
+          const isFirst = !firstMatchItem && quickActions.length === 0;
+          if (!firstMatchItem) firstMatchItem = item;
+          group.appendChild(createResultButton(item, q, isFirst));
+        });
+
+        inner.appendChild(group);
+      });
+
+      searchResults.appendChild(inner);
+      searchResults.scrollTop = 0;
+
+      if (autoOpenSingleSearch && q.length >= 2 && !/^[\d\s+\-*/().]+$/.test(rawTrim) && quickActions.length === 0 && matches.length === 1 && matches[0].type !== "Acciones") {
+        const single = matches[0];
+        autoOpenTimer = setTimeout(() => {
+          if (searchDrawer.classList.contains("open")) {
+            openItem(single.title, `${single.type} • ${single.sub}`);
+          }
+        }, 200);
+      }
+    }
+
+    function createResultButton(item, query, isFirst = false) {
+      const btn = document.createElement("button");
+      btn.className = `search-result-item ${isFirst ? "selected" : ""}`;
+      btn.innerHTML = `
+        <div class="result-main">
+          <span class="result-title">${highlightMatch(item.title, query)}</span>
+          <span class="result-sub">${item.sub}</span>
+        </div>
+      `;
+      btn.onclick = () => {
+        if (item.title.startsWith("Temporizador de enfoque")) {
+          focusDurationMins = 25;
+          focusModeEnabled = true;
+          focusPhase = "work";
+          focusSecondsLeft = 25 * 60;
+          focusPaused = false;
+          setFocusVal.textContent = "Sí";
+          setFocusVal.classList.add("on");
+          closeSearch();
+          if (typeof closeControlDrawer === "function") closeControlDrawer();
+          renderMenu();
+          return;
+        }
+        openItem(item.title, `${item.type} • ${item.sub}`);
+      };
+      return btn;
+    }
+
+    function openSearch() {
+      searchDrawer.classList.add("open");
+      launcherScreen.classList.add("dimmed");
+      renderSearch(searchInput.value);
+      setTimeout(() => searchInput.focus(), 180);
+    }
+
+    function closeSearch() {
+      if (autoOpenTimer) {
+        clearTimeout(autoOpenTimer);
+        autoOpenTimer = null;
+      }
+      searchDrawer.classList.remove("open");
+      launcherScreen.classList.remove("dimmed");
+      searchInput.value = "";
+      searchInput.blur();
+    }
+
+    function openItem(name, subtitle = "Aplicación abierta.") {
+      closeSearch();
+      if (typeof closeAppsDrawer === "function") closeAppsDrawer();
+      if (typeof closeControlDrawer === "function") closeControlDrawer();
+
+      if (consciousPauseEnabled && consciousPauseApps.has(name)) {
+        pendingPauseItem = { name, subtitle };
+        document.getElementById("pause-app-name").textContent = name;
+        const pauseMsgEl = document.getElementById("pause-msg");
+        if (pauseMsgEl) pauseMsgEl.textContent = `Elige tu tiempo en ${name}`;
+        const usageEl = document.getElementById("pause-usage-sub");
+        if (usageEl) usageEl.textContent = `Hoy: ${appUsageMinutes[name] || 5} min`;
+        document.getElementById("pause-overlay").classList.add("active");
+        return;
+      }
+
+      mockAppTitle.textContent = name;
+      document.querySelector(".mock-app-sub").textContent = subtitle;
+      mockAppScreen.classList.add("active");
+    }
+
+    backHomeBtn.onclick = () => {
+      mockAppScreen.classList.remove("active");
+    };
+
+    let firstQuickAction = null;
+    searchInput.addEventListener("input", e => renderSearch(e.target.value));
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (firstQuickAction) {
+          firstQuickAction.onRun();
+        } else if (firstMatchItem) {
+          openItem(firstMatchItem.title, `${firstMatchItem.type} • ${firstMatchItem.sub}`);
+        }
+      }
+    });
+    searchClear.onclick = () => {
+      searchInput.value = "";
+      renderSearch("");
+      searchInput.focus();
+    };
+
+    searchCloseArea.onclick = closeSearch;
+    const dh = document.getElementById("drawer-handle");
+    if (dh) dh.onclick = closeSearch;
+    const focusCancelOverlay = document.getElementById("focus-cancel-overlay");
+    document.getElementById("focus-confirm-yes").onclick = () => {
+      focusCancelOverlay.classList.remove("active");
+      exitFocusMode();
+    };
+    document.getElementById("focus-confirm-no").onclick = () => {
+      focusCancelOverlay.classList.remove("active");
+    };
+
+    swipeZone.onclick = () => {
+      if (focusModeEnabled) {
+        focusCancelOverlay.classList.add("active");
+      } else {
+        openSearch();
+      }
+    };
+
+    // Gesto deslizar vertical (Búsqueda) y horizontal (Todas las apps)
+    const appsDrawer = document.getElementById("apps-drawer");
+    const appsContent = document.getElementById("apps-content");
+    const edgeAppsHint = document.getElementById("edge-apps-hint");
+
+    const appCategories = [
+      { id: "comunicacion", name: "Comunicación", apps: ["Teléfono", "Mensajes", "WhatsApp", "Correo"] },
+      { id: "herramientas", name: "Herramientas", apps: ["Calculadora", "Cámara", "Ajustes", "Reloj"] },
+      { id: "multimedia", name: "Multimedia", apps: ["Spotify", "YouTube", "Galería"] },
+      { id: "navegacion", name: "Navegación", apps: ["Maps", "Transporte"] },
+      { id: "productividad", name: "Productividad", apps: ["Notas", "Calendario", "Tareas", "Archivos"] }
+    ];
+
+    let currentAppsView = "categories";
+    let openDrawerCat = null;
+    let activeAzLetter = null;
+
+    // Pulsación larga en modo normal o toque directo desde Favoritas (+)
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let appsFeedbackTimer = null;
+
+    function showAppsFeedback(msg, isWarn = false) {
+      const badge = document.getElementById("apps-feedback-badge");
+      if (!badge) return;
+      badge.textContent = msg;
+      badge.classList.toggle("warn", isWarn);
+      badge.classList.add("visible");
+      if (appsFeedbackTimer) clearTimeout(appsFeedbackTimer);
+      appsFeedbackTimer = setTimeout(() => {
+        badge.classList.remove("visible");
+      }, 2000);
+    }
+
+    function toggleFavoriteApp(appName) {
+      const idx = favoriteApps.indexOf(appName);
+      if (idx !== -1) {
+        favoriteApps.splice(idx, 1);
+        showAppsFeedback("Quitada de Inicio");
+      } else if (favoriteApps.length < 7) {
+        favoriteApps.push(appName);
+        showAppsFeedback("Añadida a Inicio");
+      } else {
+        showAppsFeedback("Límite de 7 favoritas alcanzado", true);
+      }
+      document.getElementById("set-favs-val").textContent = `${favoriteApps.length}/7 ›`;
+      renderMenu();
+      renderAppsDrawer();
+    }
+
+    function togglePauseAppFromDrawer(appName) {
+      if (consciousPauseApps.has(appName)) {
+        consciousPauseApps.delete(appName);
+        showAppsFeedback("Quitada de Pausa");
+      } else {
+        consciousPauseApps.add(appName);
+        showAppsFeedback("Añadida a Pausa");
+      }
+      setPauseAppsVal.textContent = `${consciousPauseApps.size} apps ›`;
+      renderAppsDrawer();
+    }
+
+    function bindAppLongPress(el, appName, openFn) {
+      const startLP = () => {
+        if (cameFromFavPicker) return;
+        longPressTriggered = false;
+        longPressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          toggleFavoriteApp(appName);
+        }, 450);
+      };
+      const cancelLP = () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      };
+      el.addEventListener("mousedown", startLP);
+      el.addEventListener("touchstart", startLP, { passive: true });
+      el.addEventListener("mouseup", cancelLP);
+      el.addEventListener("mouseleave", cancelLP);
+      el.addEventListener("touchend", cancelLP);
+      el.addEventListener("touchmove", cancelLP);
+      el.onclick = e => {
+        e.stopPropagation();
+        if (longPressTriggered) {
+          longPressTriggered = false;
+          return;
+        }
+        if (pickerMode === "pause") {
+          togglePauseAppFromDrawer(appName);
+          return;
+        }
+        if (cameFromFavPicker) {
+          toggleFavoriteApp(appName);
+          return;
+        }
+        openFn();
+      };
+    }
+
+    function renderAppsDrawer() {
+      const prevContentScroll = appsContent.scrollTop;
+      const prevAzEl = appsContent.querySelector(".az-list-scroll");
+      const prevAzScroll = prevAzEl ? prevAzEl.scrollTop : 0;
+
+      appsContent.innerHTML = "";
+      const subEl = appsDrawer.querySelector(".apps-editorial-sub");
+      if (subEl) {
+        subEl.style.color = "";
+        if (pickerMode === "pause") {
+          subEl.textContent = `Toca las apps con pausa (${consciousPauseApps.size} activas)`;
+        } else {
+          subEl.textContent = cameFromFavPicker
+            ? `Toca las apps que quieres en inicio (${favoriteApps.length}/7)`
+            : "Mantén pulsada una app para añadir a favoritas";
+        }
+      }
+      const retFavsBtn = document.getElementById("return-favs-btn");
+      if (retFavsBtn) retFavsBtn.textContent = "Listo";
+      const inner = document.createElement("div");
+      inner.className = "apps-content-inner";
+
+      if (currentAppsView === "categories") {
+        appCategories.forEach(cat => {
+          const isOpen = openDrawerCat === cat.id;
+          const group = document.createElement("div");
+          group.className = `drawer-cat-group ${isOpen ? "open" : ""}`;
+
+          const btn = document.createElement("button");
+          btn.className = "drawer-cat-btn";
+          btn.innerHTML = `<span>${cat.name}</span><span class="drawer-cat-chevron">▾</span>`;
+          btn.onclick = () => {
+            openDrawerCat = isOpen ? null : cat.id;
+            renderAppsDrawer();
+          };
+
+          const list = document.createElement("div");
+          list.className = "drawer-cat-apps";
+          cat.apps.forEach(appName => {
+            const appBtn = document.createElement("button");
+            appBtn.className = "drawer-cat-app";
+            appBtn.innerHTML = formatAppLabel(appName, pickerMode === "pause" ? "pause" : true);
+            bindAppLongPress(appBtn, appName, () => openItem(appName, `${cat.name} • Aplicación`));
+            list.appendChild(appBtn);
+          });
+
+          group.appendChild(btn);
+          group.appendChild(list);
+          inner.appendChild(group);
+        });
+        appsContent.appendChild(inner);
+      } else if (currentAppsView === "az") {
+        const flat = appCategories
+          .flatMap(c => c.apps.map(a => ({ name: a, cat: c.name })))
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const grouped = {};
+        flat.forEach(item => {
+          const letter = item.name[0].toUpperCase();
+          if (!grouped[letter]) grouped[letter] = [];
+          grouped[letter].push(item);
+        });
+
+        const layout = document.createElement("div");
+        layout.className = "az-layout";
+
+        const listScroll = document.createElement("div");
+        listScroll.className = "az-list-scroll";
+
+        const letters = Object.keys(grouped);
+        const showLetters = activeAzLetter ? [activeAzLetter] : letters;
+
+        showLetters.forEach(letter => {
+          const items = grouped[letter] || [];
+          const grp = document.createElement("div");
+          grp.className = "az-group";
+          grp.innerHTML = `<div class="az-letter">${letter}</div>`;
+          items.forEach(item => {
+            const btn = document.createElement("button");
+            btn.className = "az-item";
+            btn.innerHTML = `<span>${formatAppLabel(item.name, pickerMode === "pause" ? "pause" : true)}</span><span class="az-cat">${item.cat}</span>`;
+            bindAppLongPress(btn, item.name, () => openItem(item.name, `${item.cat} • Aplicación`));
+            grp.appendChild(btn);
+          });
+          listScroll.appendChild(grp);
+        });
+
+        const indexBar = document.createElement("div");
+        indexBar.className = "az-thumb-index";
+        letters.forEach(letter => {
+          const lBtn = document.createElement("button");
+          lBtn.className = `az-index-btn ${activeAzLetter === letter ? "active" : ""}`;
+          lBtn.textContent = letter;
+          lBtn.title = "Filtrar por letra (toca de nuevo para ver todas)";
+          lBtn.onclick = () => {
+            activeAzLetter = activeAzLetter === letter ? null : letter;
+            renderAppsDrawer();
+          };
+          indexBar.appendChild(lBtn);
+        });
+
+        layout.appendChild(listScroll);
+        layout.appendChild(indexBar);
+        appsContent.appendChild(layout);
+        listScroll.scrollTop = prevAzScroll;
+      } else if (currentAppsView === "thumb") {
+        // Las más usadas abajo del todo, justo donde descansa el pulgar
+        const byUsage = [
+          { name: "Reloj", cat: "Herramientas", top: false },
+          { name: "Calculadora", cat: "Herramientas", top: false },
+          { name: "Archivos", cat: "Productividad", top: false },
+          { name: "Transporte", cat: "Navegación", top: false },
+          { name: "Galería", cat: "Multimedia", top: false },
+          { name: "YouTube", cat: "Multimedia", top: false },
+          { name: "Calendario", cat: "Productividad", top: false },
+          { name: "Correo", cat: "Comunicación", top: false },
+          { name: "Spotify", cat: "Multimedia", top: true },
+          { name: "Maps", cat: "Navegación", top: true },
+          { name: "Notas", cat: "Productividad", top: true },
+          { name: "Teléfono", cat: "Comunicación", top: true },
+          { name: "WhatsApp", cat: "Comunicación", top: true }
+        ];
+
+        const wrap = document.createElement("div");
+        wrap.className = "thumb-reach-list";
+
+        byUsage.forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = `thumb-reach-btn ${item.top ? "top" : ""}`;
+          btn.innerHTML = `<span class="thumb-reach-cat">${item.cat}</span><span>${formatAppLabel(item.name, pickerMode === "pause" ? "pause" : true)}</span>`;
+          bindAppLongPress(btn, item.name, () => openItem(item.name, `${item.cat} • Acceso frecuente`));
+          wrap.appendChild(btn);
+        });
+
+        inner.appendChild(wrap);
+        appsContent.appendChild(inner);
+      }
+      appsContent.scrollTop = prevContentScroll;
+    }
+
+    let cameFromFavPicker = false;
+    let pickerMode = null; // "fav" | "pause" | null
+    let initialFavSnapshot = [];
+    let initialPauseSnapshot = [];
+    const returnFavsBar = document.getElementById("return-favs-bar");
+
+    function openAppsDrawer(fromPicker = false, mode = "fav") {
+      if (searchDrawer.classList.contains("open")) closeSearch();
+      cameFromFavPicker = fromPicker;
+      pickerMode = fromPicker ? mode : null;
+      if (fromPicker && mode === "fav") initialFavSnapshot = [...favoriteApps];
+      if (fromPicker && mode === "pause") initialPauseSnapshot = Array.from(consciousPauseApps);
+      const fbBadge = document.getElementById("apps-feedback-badge");
+      if (fbBadge) fbBadge.classList.remove("visible");
+      returnFavsBar.classList.toggle("visible", fromPicker);
+      openDrawerCat = null;
+      renderAppsDrawer();
+      appsDrawer.classList.add("open");
+      launcherScreen.classList.add("dimmed");
+    }
+
+    function closeAppsDrawer() {
+      appsDrawer.classList.remove("open");
+      launcherScreen.classList.remove("dimmed");
+      cameFromFavPicker = false;
+      pickerMode = null;
+      returnFavsBar.classList.remove("visible");
+    }
+
+    document.getElementById("return-favs-btn").onclick = () => {
+      const targetMode = pickerMode;
+      closeAppsDrawer();
+      openControlDrawer();
+      if (targetMode === "pause") {
+        renderPauseAppsList();
+        openSheet(pauseAppsDrawer);
+      } else {
+        renderFavPicker();
+        openSheet(favPickerDrawer);
+      }
+    };
+
+    document.querySelectorAll(".apps-view-tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".apps-view-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentAppsView = tab.dataset.view;
+        renderAppsDrawer();
+      };
+    });
+
+    edgeAppsHint.onclick = () => openAppsDrawer(false);
+
+    // Panel izquierdo: Control y Ajustes
+    const controlDrawer = document.getElementById("control-drawer");
+    const edgeControlHint = document.getElementById("edge-control-hint");
+    const taskListEl = document.getElementById("task-list");
+    const setClockBtn = document.getElementById("set-clock-btn");
+    const setClockVal = document.getElementById("set-clock-val");
+    const setPauseBtn = document.getElementById("set-pause-btn");
+    const setPauseVal = document.getElementById("set-pause-val");
+
+    let consciousPauseEnabled = true;
+    let pendingPauseItem = null;
+
+    const dailyTasks = [
+      { text: "Definir pantalla de inicio", done: true },
+      { text: "Probar gestos con una mano", done: false },
+      { text: "Revisar lista de pendientes", done: false }
+    ];
+
+    function renderTasks() {
+      const kicker = document.getElementById("control-tasks-kicker");
+      if (kicker) kicker.textContent = `Actividades (${dailyTasks.length})`;
+      const clearDoneBtn = document.getElementById("tasks-clear-done-btn");
+      if (clearDoneBtn) {
+        clearDoneBtn.style.display = dailyTasks.some(t => t.done) ? "inline-block" : "none";
+      }
+      taskListEl.innerHTML = "";
+      dailyTasks.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "task-row";
+
+        const btn = document.createElement("button");
+        btn.className = `task-item ${t.done ? "done" : ""}`;
+        btn.innerHTML = `<span class="task-check">${t.done ? "✓" : ""}</span><span>${t.text}</span>`;
+        btn.onclick = () => {
+          t.done = !t.done;
+          renderTasks();
+          if (focusModeEnabled) renderMenu();
+        };
+
+        const del = document.createElement("button");
+        del.className = "task-del";
+        del.textContent = "×";
+        del.title = "Eliminar";
+        del.onclick = () => {
+          dailyTasks.splice(idx, 1);
+          renderTasks();
+          if (focusModeEnabled) renderMenu();
+        };
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        taskListEl.appendChild(row);
+      });
+    }
+    renderTasks();
+
+    const clearDoneBtnEl = document.getElementById("tasks-clear-done-btn");
+    if (clearDoneBtnEl) {
+      clearDoneBtnEl.onclick = () => {
+        for (let i = dailyTasks.length - 1; i >= 0; i--) {
+          if (dailyTasks[i].done) dailyTasks.splice(i, 1);
+        }
+        renderTasks();
+        if (focusModeEnabled) renderMenu();
+      };
+    }
+
+    const taskAddInput = document.getElementById("task-add-input");
+    function addDailyTask() {
+      const txt = taskAddInput.value.trim();
+      if (!txt) return;
+      dailyTasks.push({ text: txt, done: false });
+      taskAddInput.value = "";
+      renderTasks();
+      if (focusModeEnabled) renderMenu();
+    }
+    taskAddInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addDailyTask();
+    });
+
+    function openControlDrawer() {
+      if (searchDrawer.classList.contains("open")) closeSearch();
+      if (appsDrawer.classList.contains("open")) closeAppsDrawer();
+      controlDrawer.classList.add("open");
+      launcherScreen.classList.add("dimmed");
+    }
+
+    function closeControlDrawer() {
+      controlDrawer.classList.remove("open");
+      launcherScreen.classList.remove("dimmed");
+    }
+
+    edgeControlHint.onclick = openControlDrawer;
+
+    const clockLabels = {
+      editorial: "Horizonte",
+      stacked: "Vertical",
+      focus: "Brisa",
+      blocks: "Jornada",
+      overlap: "Eco",
+      analog: "Cápsula",
+      analogFull: "Esfera",
+      dotmatrix: "Matriz",
+      analogNumeral: "Cardinal",
+      binary: "Binario"
+    };
+    const clockPreviews = {
+      editorial: `<div style="width:92%;"><div style="font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1;">09<span style="font-weight:200;color:#8e9299;">:47</span></div><div style="height:2px;background:#1d2028;border-radius:2px;margin-top:6px;"><div style="width:45%;height:100%;background:#d4d7dd;"></div></div></div>`,
+      stacked: `<div style="display:flex;flex-direction:column;align-items:center;line-height:0.86;"><span style="font-size:22px;font-weight:600;">09</span><span style="font-size:22px;font-weight:200;color:#8c919b;">47</span></div>`,
+      focus: `<div style="font-size:24px;font-weight:100;letter-spacing:-1px;">09:47</div>`,
+      blocks: `<div style="width:86%;"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;flex-direction:column;line-height:0.85;"><span style="font-size:17px;font-weight:800;">09</span><span style="font-size:17px;font-weight:200;color:#8c919b;">47</span></div><span style="font-size:8px;color:#767c87;">DOM 20</span></div><div style="display:flex;gap:3px;margin-top:6px;"><div style="flex:1;height:2px;background:#d4d7dd;"></div><div style="flex:1;height:2px;background:#252830;"></div><div style="flex:1;height:2px;background:#252830;"></div></div></div>`,
+      overlap: `<div style="display:flex;flex-direction:column;align-items:center;"><span style="font-size:24px;font-weight:800;line-height:0.82;">09</span><span style="font-size:24px;font-weight:200;line-height:0.82;color:rgba(168,174,184,0.72);margin-top:-6px;">47</span></div>`,
+      analog: `<svg width="44" height="44" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="#22252d" stroke-width="1.5"/><line x1="30" y1="30" x2="43" y2="30" stroke="#585e6b" stroke-width="7" stroke-linecap="round"/><line x1="30" y1="30" x2="30" y2="12" stroke="#f2f2f2" stroke-width="7" stroke-linecap="round"/></svg>`,
+      analogFull: `<svg width="44" height="44" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="#303440" stroke-width="1.5" stroke-dasharray="1 3.5"/><line x1="30" y1="30" x2="41" y2="24" stroke="#69707e" stroke-width="5" stroke-linecap="round"/><line x1="30" y1="30" x2="30" y2="13" stroke="#f2f2f2" stroke-width="5" stroke-linecap="round"/></svg>`,
+      dotmatrix: `<svg width="68" height="24" viewBox="0 0 68 24"><circle cx="6" cy="6" r="2" fill="#f2f2f2"/><circle cx="6" cy="12" r="2" fill="#f2f2f2"/><circle cx="6" cy="18" r="2" fill="#f2f2f2"/><circle cx="16" cy="6" r="2" fill="#f2f2f2"/><circle cx="22" cy="6" r="2" fill="#f2f2f2"/><circle cx="22" cy="12" r="2" fill="#f2f2f2"/><circle cx="16" cy="12" r="2" fill="#f2f2f2"/><circle cx="22" cy="18" r="2" fill="#f2f2f2"/><circle cx="16" cy="18" r="2" fill="#f2f2f2"/><circle cx="38" cy="6" r="2" fill="#f2f2f2"/><circle cx="44" cy="6" r="2" fill="#f2f2f2"/><circle cx="38" cy="12" r="2" fill="#f2f2f2"/><circle cx="44" cy="12" r="2" fill="#f2f2f2"/><circle cx="38" cy="18" r="2" fill="#f2f2f2"/><circle cx="44" cy="18" r="2" fill="#f2f2f2"/><circle cx="54" cy="6" r="2" fill="#f2f2f2"/><circle cx="60" cy="6" r="2" fill="#f2f2f2"/><circle cx="58" cy="12" r="2" fill="#f2f2f2"/><circle cx="56" cy="18" r="2" fill="#f2f2f2"/></svg>`,
+      analogNumeral: `<svg width="44" height="44" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#111318"/><text x="30" y="18" text-anchor="middle" fill="#3a3f4b" font-size="13" font-weight="800">12</text><text x="48" y="34" text-anchor="middle" fill="#3a3f4b" font-size="13" font-weight="800">3</text><text x="30" y="51" text-anchor="middle" fill="#3a3f4b" font-size="13" font-weight="800">6</text><text x="12" y="34" text-anchor="middle" fill="#3a3f4b" font-size="13" font-weight="800">9</text><line x1="30" y1="30" x2="42" y2="30" stroke="#b5bac4" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="30" x2="30" y2="12" stroke="#f2f2f2" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      binary: `<div style="display:flex;gap:8px;align-items:flex-end;"><div style="display:flex;gap:3px;align-items:flex-end;"><div style="display:flex;flex-direction:column;gap:3px;"><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span></div><div style="display:flex;flex-direction:column;gap:3px;"><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span></div></div><div style="display:flex;gap:3px;align-items:flex-end;"><div style="display:flex;flex-direction:column;gap:3px;"><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span></div><div style="display:flex;flex-direction:column;gap:3px;"><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#22252c;"></span><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span><span style="width:6px;height:6px;border-radius:50%;background:#f2f2f2;"></span></div></div></div>`
+    };
+    const clockKeys = Object.keys(clockLabels);
+    let currentClockKey = "binary";
+
+    const clockPickerDrawer = document.getElementById("clock-picker-drawer");
+    const clockStagePreview = document.getElementById("clock-stage-preview");
+    const clockStageName = document.getElementById("clock-stage-name");
+    const clockStageCount = document.getElementById("clock-stage-count");
+    const clockOptionsBar = document.getElementById("clock-options-bar");
+    const clockDots = document.getElementById("clock-dots");
+    const clockApplyBtn = document.getElementById("clock-apply-btn");
+
+    const clockConfig = {
+      editorial: { hasSeconds: true, showSeconds: true, hasBold: true, boldPart: "hour", has12h: true },
+      stacked: { hasSeconds: false, hasBold: true, boldPart: "hour", has12h: true },
+      focus: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: true },
+      blocks: { hasSeconds: false, hasBold: true, boldPart: "hour", has12h: true },
+      overlap: { hasSeconds: false, hasBold: true, boldPart: "hour", has12h: true },
+      analog: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: false },
+      analogFull: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: false },
+      dotmatrix: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: true },
+      analogNumeral: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: false },
+      binary: { hasSeconds: true, showSeconds: true, hasBold: false, has12h: true }
+    };
+    let use24h = true;
+
+    const boldLabels = { hour: "Hora", minute: "Minutos", both: "Ambos" };
+    const boldOrder = ["hour", "minute", "both"];
+
+    function applyClockConfigToDOM() {
+      // Segundos digitales
+      const edSec = document.querySelector("#header-editorial .ed-sec");
+      if (edSec) edSec.style.display = clockConfig.editorial.showSeconds ? "inline" : "none";
+
+      const focSec = document.querySelector("#header-focus .sec-sub");
+      if (focSec) focSec.style.display = clockConfig.focus.showSeconds ? "inline" : "none";
+
+      // Segundos analógicos
+      const a1 = document.getElementById("analog-sec-hand");
+      if (a1) a1.style.display = clockConfig.analog.showSeconds ? "block" : "none";
+      const a2 = document.getElementById("analog-full-sec");
+      if (a2) a2.style.display = clockConfig.analogFull.showSeconds ? "block" : "none";
+      const a3 = document.getElementById("analog-num-sec");
+      if (a3) a3.style.display = clockConfig.analogNumeral.showSeconds ? "block" : "none";
+
+      // Énfasis ExtraBold en digitales con contraste
+      const applyPairWeight = (hrEl, minEl, mode, minColorDefault) => {
+        if (!hrEl || !minEl) return;
+        if (mode === "hour") {
+          hrEl.style.fontWeight = "800"; hrEl.style.color = "#f2f2f2";
+          minEl.style.fontWeight = "200"; minEl.style.color = minColorDefault;
+        } else if (mode === "minute") {
+          hrEl.style.fontWeight = "200"; hrEl.style.color = minColorDefault;
+          minEl.style.fontWeight = "800"; minEl.style.color = "#f2f2f2";
+        } else {
+          hrEl.style.fontWeight = "800"; hrEl.style.color = "#f2f2f2";
+          minEl.style.fontWeight = "800"; minEl.style.color = "#f2f2f2";
+        }
+      };
+
+      applyPairWeight(
+        document.querySelector("#header-editorial .ed-hr"),
+        document.querySelector("#header-editorial .ed-min"),
+        clockConfig.editorial.boldPart,
+        "#989da6"
+      );
+      applyPairWeight(
+        document.querySelector("#header-stacked .hr"),
+        document.querySelector("#header-stacked .min"),
+        clockConfig.stacked.boldPart,
+        "#8c919b"
+      );
+      applyPairWeight(
+        document.querySelector("#header-blocks .hr"),
+        document.querySelector("#header-blocks .min"),
+        clockConfig.blocks.boldPart,
+        "#8c919b"
+      );
+      applyPairWeight(
+        document.querySelector("#header-overlap .hr"),
+        document.querySelector("#header-overlap .min"),
+        clockConfig.overlap.boldPart,
+        "rgba(168, 174, 184, 0.72)"
+      );
+
+      // DotMatrix viewBox según segundos
+      const dmSvg = document.getElementById("dotmatrix-svg");
+      if (dmSvg) {
+        dmSvg.setAttribute("viewBox", clockConfig.dotmatrix.showSeconds ? "0 0 340 80" : "0 0 272 80");
+      }
+
+      // Batería en inicio
+      document.querySelectorAll(".live-bat").forEach(el => {
+        el.style.display = showBattery ? "" : "none";
+      });
+    }
+
+    let previewClockIdx = clockKeys.indexOf(currentClockKey);
+
+    function syncClockStageLive() {
+      if (!clockPickerDrawer.classList.contains("open")) return;
+      const key = clockKeys[previewClockIdx];
+      const source = headers[key];
+      if (!source) return;
+      const clone = source.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.classList.remove("hidden");
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      clockStagePreview.innerHTML = "";
+      clockStagePreview.appendChild(clone);
+    }
+
+    function renderClockOptions(key) {
+      const cfg = clockConfig[key];
+      clockOptionsBar.innerHTML = "";
+
+      if (cfg.has12h) {
+        const fmtBtn = document.createElement("button");
+        fmtBtn.className = `clock-opt-pill ${use24h ? "active" : ""}`;
+        fmtBtn.textContent = use24h ? "24h" : "12h";
+        fmtBtn.onclick = () => {
+          use24h = !use24h;
+          updateAllClocks();
+          renderClockOptions(key);
+        };
+        clockOptionsBar.appendChild(fmtBtn);
+      }
+
+      if (cfg.hasSeconds) {
+        const secBtn = document.createElement("button");
+        secBtn.className = `clock-opt-pill ${cfg.showSeconds ? "active" : ""}`;
+        secBtn.textContent = "Segundos";
+        secBtn.onclick = () => {
+          cfg.showSeconds = !cfg.showSeconds;
+          applyClockConfigToDOM();
+          updateAllClocks();
+          renderClockOptions(key);
+        };
+        clockOptionsBar.appendChild(secBtn);
+      }
+
+      if (cfg.hasBold) {
+        const boldBtn = document.createElement("button");
+        boldBtn.className = "clock-opt-pill active";
+        boldBtn.textContent = `Negrita: ${boldLabels[cfg.boldPart]}`;
+        boldBtn.onclick = () => {
+          const next = boldOrder[(boldOrder.indexOf(cfg.boldPart) + 1) % boldOrder.length];
+          cfg.boldPart = next;
+          applyClockConfigToDOM();
+          syncClockStageLive();
+          renderClockOptions(key);
+        };
+        clockOptionsBar.appendChild(boldBtn);
+      }
+
+      const batBtn = document.createElement("button");
+      batBtn.className = `clock-opt-pill ${showBattery ? "active" : ""}`;
+      batBtn.textContent = "Batería";
+      batBtn.onclick = toggleBatteryVisibility;
+      clockOptionsBar.appendChild(batBtn);
+    }
+
+    function renderClockSliderStage(idx) {
+      previewClockIdx = idx;
+      const key = clockKeys[idx];
+      clockStageName.textContent = clockLabels[key];
+      clockStageCount.textContent = `${idx + 1} / ${clockKeys.length}`;
+      applyClockConfigToDOM();
+      syncClockStageLive();
+      renderClockOptions(key);
+
+      const isCurrentStyle = key === currentClockKey;
+      clockApplyBtn.disabled = isCurrentStyle;
+      clockApplyBtn.textContent = isCurrentStyle ? "Actual" : "Aplicar estilo";
+
+      clockDots.innerHTML = "";
+      clockKeys.forEach((k, i) => {
+        const dot = document.createElement("span");
+        dot.className = `clock-dot ${i === idx ? "active" : ""}`;
+        dot.onclick = () => renderClockSliderStage(i);
+        clockDots.appendChild(dot);
+      });
+    }
+
+    clockApplyBtn.onclick = () => {
+      selectClockStyle(clockKeys[previewClockIdx]);
+      closeClockPicker();
+    };
+
+    function openClockPicker() {
+      openSheet(clockPickerDrawer);
+      renderClockSliderStage(clockKeys.indexOf(currentClockKey));
+    }
+
+    function closeClockPicker() {
+      closeSheet(clockPickerDrawer);
+    }
+
+    function selectClockStyle(key) {
+      currentClockKey = key;
+      updateHeaderVisibility();
+      setClockVal.textContent = `${clockLabels[key]} ›`;
+    }
+
+    setClockBtn.onclick = openClockPicker;
+
+    let showBattery = true;
+
+    function toggleBatteryVisibility() {
+      showBattery = !showBattery;
+      applyClockConfigToDOM();
+      syncClockStageLive();
+      if (clockPickerDrawer.classList.contains("open")) {
+        renderClockOptions(clockKeys[previewClockIdx]);
+      }
+    }
+
+    // Modo Enfoque
+    const setFocusBtn = document.getElementById("set-focus-btn");
+    const setFocusVal = document.getElementById("set-focus-val");
+    setFocusBtn.onclick = () => {
+      focusModeEnabled = !focusModeEnabled;
+      if (focusModeEnabled) {
+        focusSecondsLeft = focusDurationMins * 60;
+        focusPaused = false;
+        closeControlDrawer();
+      }
+      setFocusVal.textContent = focusModeEnabled ? "Sí" : "No";
+      setFocusVal.classList.toggle("on", focusModeEnabled);
+      renderMenu();
+    };
+
+    const sheetBackdrop = document.getElementById("bottom-sheet-backdrop");
+    function closeAllSheets() {
+      document.querySelectorAll(".bottom-sheet.open").forEach(s => s.classList.remove("open"));
+      if (sheetBackdrop) sheetBackdrop.classList.remove("open");
+    }
+    function openSheet(el) {
+      closeAllSheets();
+      if (!el) return;
+      el.classList.add("open");
+      if (sheetBackdrop) sheetBackdrop.classList.add("open");
+    }
+    function closeSheet(el) {
+      if (el) el.classList.remove("open");
+      if (!document.querySelector(".bottom-sheet.open") && sheetBackdrop) {
+        sheetBackdrop.classList.remove("open");
+      }
+    }
+    if (sheetBackdrop) sheetBackdrop.onclick = closeAllSheets;
+    document.querySelectorAll(".bottom-sheet .bs-header").forEach(h => {
+      h.onclick = () => closeSheet(h.closest(".bottom-sheet"));
+    });
+
+    // Favoritas
+    const favPickerDrawer = document.getElementById("fav-picker-drawer");
+    const favPickerList = document.getElementById("fav-picker-list");
+    const favPickerSub = document.getElementById("fav-picker-sub");
+
+    const favPickerPlusBtn = document.getElementById("fav-picker-plus");
+
+    function renderFavPicker() {
+      favPickerSub.textContent = favoriteApps.length > 0
+        ? `${favoriteApps.length}/7 en inicio`
+        : "Máximo 7 apps";
+      favPickerPlusBtn.style.display = favoriteApps.length < 7 ? "flex" : "none";
+
+      favPickerList.innerHTML = "";
+      if (favoriteApps.length === 0) {
+        favPickerList.innerHTML = `<div class="search-empty">Sin favoritas seleccionadas</div>`;
+        return;
+      }
+
+      const clearAllBtn = document.createElement("button");
+      clearAllBtn.className = "fav-clear-top";
+      clearAllBtn.textContent = "Quitar todas";
+      clearAllBtn.onclick = () => {
+        favoriteApps.length = 0;
+        document.getElementById("set-favs-val").textContent = `0/7 ›`;
+        renderMenu();
+        renderFavPicker();
+      };
+      favPickerList.appendChild(clearAllBtn);
+
+      favoriteApps.forEach((appName, idx) => {
+        const row = document.createElement("div");
+        row.className = "fav-picker-row";
+        row.dataset.favIdx = idx;
+        const shownName = appAliases[appName] ? `${appAliases[appName]} (${appName})` : appName;
+        row.innerHTML = `<span class="fav-picker-left"><span class="fav-drag-grip">⋮⋮</span><span class="fav-picker-name">${shownName}</span></span>`;
+
+        attachLiveReorder({
+          container: favPickerList,
+          item: row,
+          itemSelector: ".fav-picker-row",
+          idx,
+          ignoreSelector: ".fav-x-btn, input",
+          onCommit: (from, to) => {
+            const [moved] = favoriteApps.splice(from, 1);
+            favoriteApps.splice(to, 0, moved);
+            renderMenu();
+            renderFavPicker();
+          }
+        });
+
+        const actionsWrap = document.createElement("span");
+        actionsWrap.style.display = "inline-flex";
+        actionsWrap.style.alignItems = "center";
+        actionsWrap.style.gap = "6px";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "fav-x-btn";
+        editBtn.style.fontSize = "14px";
+        editBtn.style.minWidth = "36px";
+        editBtn.style.minHeight = "36px";
+        editBtn.style.display = "inline-flex";
+        editBtn.style.alignItems = "center";
+        editBtn.style.justifyContent = "center";
+        editBtn.textContent = "✎";
+        editBtn.title = "Renombrar en Inicio";
+        editBtn.onclick = e => {
+          e.stopPropagation();
+          const nameSpan = row.querySelector(".fav-picker-name");
+          if (!nameSpan) return;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "task-add-input";
+          inp.style.width = "145px";
+          inp.maxLength = 18;
+          inp.placeholder = appName;
+          inp.value = appAliases[appName] || "";
+          const commitAlias = () => {
+            const val = inp.value.trim();
+            if (val && val !== appName) appAliases[appName] = val;
+            else delete appAliases[appName];
+            renderMenu();
+            renderFavPicker();
+          };
+          inp.addEventListener("keydown", ev => {
+            if (ev.key === "Enter") commitAlias();
+            if (ev.key === "Escape") renderFavPicker();
+          });
+          inp.addEventListener("blur", commitAlias);
+          nameSpan.replaceWith(inp);
+          inp.focus();
+        };
+
+        const rmBtn = document.createElement("button");
+        rmBtn.className = "fav-x-btn";
+        rmBtn.style.minWidth = "36px";
+        rmBtn.style.minHeight = "36px";
+        rmBtn.style.display = "inline-flex";
+        rmBtn.style.alignItems = "center";
+        rmBtn.style.justifyContent = "center";
+        rmBtn.textContent = "×";
+        rmBtn.title = "Quitar de favoritas";
+        rmBtn.onclick = () => {
+          favoriteApps.splice(idx, 1);
+          document.getElementById("set-favs-val").textContent = `${favoriteApps.length}/7 ›`;
+          renderMenu();
+          renderFavPicker();
+        };
+
+        actionsWrap.appendChild(editBtn);
+        actionsWrap.appendChild(rmBtn);
+        row.appendChild(actionsWrap);
+        favPickerList.appendChild(row);
+      });
+    }
+
+    favPickerPlusBtn.onclick = e => {
+      e.stopPropagation();
+      closeSheet(favPickerDrawer);
+      closeControlDrawer();
+      openAppsDrawer(true);
+    };
+
+    function openFavPicker() {
+      renderFavPicker();
+      openSheet(favPickerDrawer);
+    }
+
+    document.getElementById("set-favs-btn").onclick = openFavPicker;
+    document.getElementById("fav-picker-done").onclick = () => closeSheet(favPickerDrawer);
+
+    // Pausa consciente + Apps con pausa + Horario + Auto-abrir
+    setPauseBtn.onclick = () => {
+      consciousPauseEnabled = !consciousPauseEnabled;
+      setPauseVal.textContent = consciousPauseEnabled ? "Sí" : "No";
+      setPauseVal.classList.toggle("on", consciousPauseEnabled);
+    };
+
+    const pauseAppsDrawer = document.getElementById("pause-apps-drawer");
+    const pauseAppsList = document.getElementById("pause-apps-list");
+    const pauseAppsSub = document.getElementById("pause-apps-sub");
+    const setPauseAppsVal = document.getElementById("set-pause-apps-val");
+    function renderPauseAppsList() {
+      const count = consciousPauseApps.size;
+      setPauseAppsVal.textContent = `${count} apps ›`;
+      if (pauseAppsSub) pauseAppsSub.textContent = count > 0 ? `${count} activas` : "Sin apps con pausa";
+      pauseAppsList.innerHTML = "";
+      if (count === 0) {
+        pauseAppsList.innerHTML = `<div class="search-empty">Ninguna app con pausa</div>`;
+        return;
+      }
+      const clearBtn = document.createElement("button");
+      clearBtn.className = "fav-clear-top";
+      clearBtn.textContent = "Quitar todas";
+      clearBtn.onclick = () => {
+        consciousPauseApps.clear();
+        renderPauseAppsList();
+      };
+      pauseAppsList.appendChild(clearBtn);
+
+      Array.from(consciousPauseApps).forEach(appName => {
+        const row = document.createElement("div");
+        row.className = "fav-picker-row";
+        row.innerHTML = `<span class="fav-picker-name">${appName}</span>`;
+        const rmBtn = document.createElement("button");
+        rmBtn.className = "fav-x-btn";
+        rmBtn.textContent = "×";
+        rmBtn.title = "Quitar pausa";
+        rmBtn.onclick = () => {
+          consciousPauseApps.delete(appName);
+          renderPauseAppsList();
+        };
+        row.appendChild(rmBtn);
+        pauseAppsList.appendChild(row);
+      });
+    }
+    document.getElementById("set-pause-apps-btn").onclick = () => {
+      renderPauseAppsList();
+      openSheet(pauseAppsDrawer);
+    };
+    document.getElementById("pause-apps-plus").onclick = e => {
+      e.stopPropagation();
+      closeSheet(pauseAppsDrawer);
+      closeControlDrawer();
+      openAppsDrawer(true, "pause");
+    };
+    document.getElementById("pause-apps-done").onclick = () => closeSheet(pauseAppsDrawer);
+
+    const setAutoOpenBtn = document.getElementById("set-autoopen-btn");
+    const setAutoOpenVal = document.getElementById("set-autoopen-val");
+    setAutoOpenBtn.onclick = () => {
+      autoOpenSingleSearch = !autoOpenSingleSearch;
+      setAutoOpenVal.textContent = autoOpenSingleSearch ? "Sí" : "No";
+      setAutoOpenVal.classList.toggle("on", autoOpenSingleSearch);
+    };
+
+    // Doble toque en inicio + AOD
+    const dtapModes = [
+      { id: "off", label: "Bloquear / AOD", desc: "Muestra el Always on Display" },
+      { id: "task", label: "Añadir actividad", desc: "Abre Control listo para escribir" },
+      { id: "app", label: "Abrir app", desc: "Lanza tu app elegida al instante" },
+      { id: "none", label: "Desactivado", desc: "Sin acción al tocar dos veces" }
+    ];
+    const dtapAppChoices = ["Cámara", "Notas", "WhatsApp", "Spotify", "Teléfono", "Maps", "Correo"];
+    let dtapIdx = 0;
+    let dtapAppIdx = 0;
+    const dtapDrawer = document.getElementById("dtap-drawer");
+    const dtapOptionsList = document.getElementById("dtap-options-list");
+    const setDtapVal = document.getElementById("set-dtap-val");
+
+    function renderDtapOptions() {
+      const curMode = dtapModes[dtapIdx];
+      setDtapVal.textContent = curMode.id === "app"
+        ? `Abrir ${dtapAppChoices[dtapAppIdx]} ›`
+        : `${curMode.label} ›`;
+      dtapOptionsList.innerHTML = "";
+      dtapModes.forEach((m, idx) => {
+        const row = document.createElement("button");
+        row.className = "setting-row";
+        const selected = idx === dtapIdx;
+        const labelTxt = m.id === "app" ? `Abrir ${dtapAppChoices[dtapAppIdx]}` : m.label;
+        row.innerHTML = `
+          <span style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;">
+            <span class="setting-name" style="color:${selected ? "var(--text-primary)" : "var(--text-secondary)"}">${labelTxt}</span>
+            <span class="apps-editorial-sub" style="margin-top:0;">${m.desc}</span>
+          </span>
+          <span class="toggle-pill ${selected ? "on" : ""}">${selected ? "✓" : ""}</span>
+        `;
+        row.onclick = () => {
+          dtapIdx = idx;
+          renderDtapOptions();
+        };
+        dtapOptionsList.appendChild(row);
+
+        if (m.id === "app" && selected) {
+          const appRow = document.createElement("button");
+          appRow.className = "setting-row";
+          appRow.style.paddingLeft = "18px";
+          appRow.innerHTML = `
+            <span class="setting-name" style="font-size:13px; color:var(--text-secondary);">Cambiar app</span>
+            <span class="setting-val">${dtapAppChoices[dtapAppIdx]} ▾</span>
+          `;
+          appRow.onclick = () => {
+            dtapAppIdx = (dtapAppIdx + 1) % dtapAppChoices.length;
+            renderDtapOptions();
+          };
+          dtapOptionsList.appendChild(appRow);
+        }
+      });
+    }
+
+    document.getElementById("set-dtap-btn").onclick = () => {
+      renderDtapOptions();
+      openSheet(dtapDrawer);
+    };
+    document.getElementById("dtap-done-btn").onclick = () => closeSheet(dtapDrawer);
+
+    let aodEnabled = true;
+    let aodScheduleMode = "always"; // "always" | "scheduled"
+    let aodStartTime = "22:00";
+    let aodEndTime = "07:00";
+    let aodShowClock = true;
+    let aodClockStyle = "same"; // "same" o cualquiera de clockKeys
+    let aodPhrase = "";
+    const aodPhraseSizes = [
+      { label: "Pequeño", px: 14 },
+      { label: "Mediano", px: 18 },
+      { label: "Grande", px: 24 },
+      { label: "Editorial", px: 30 }
+    ];
+    const aodPhraseWeights = [
+      { label: "Superfino", val: 200 },
+      { label: "Fino", val: 300 },
+      { label: "Regular", val: 400 },
+      { label: "Negrita", val: 700 }
+    ];
+    const aodPhraseAligns = [
+      { label: "Izquierda", val: "left" },
+      { label: "Centro", val: "center" },
+      { label: "Derecha", val: "right" }
+    ];
+    let aodSizeIdx = 1;
+    let aodWeightIdx = 0;
+    let aodPhraseItalic = false;
+    let aodAlignIdx = 1;
+
+    const aodPickerDrawer = document.getElementById("aod-picker-drawer");
+    const aodStage = document.getElementById("aod-stage");
+    const screenOffOverlay = document.getElementById("screen-off-overlay");
+    const screenOffHint = document.getElementById("screen-off-hint");
+    const setAodVal = document.getElementById("set-aod-val");
+    const aodToggleVal = document.getElementById("aod-toggle-val");
+    const aodClockToggleVal = document.getElementById("aod-clock-toggle-val");
+    const aodStyleVal = document.getElementById("aod-style-val");
+    const aodStyleBtn = document.getElementById("aod-style-btn");
+    const aodSizeBtn = document.getElementById("aod-size-btn");
+    const aodWeightBtn = document.getElementById("aod-weight-btn");
+    const aodItalicBtn = document.getElementById("aod-italic-btn");
+    const aodAlignBtn = document.getElementById("aod-align-btn");
+    const aodPhraseInput = document.getElementById("aod-phrase-input");
+
+    function updateAodSummaryLabel() {
+      if (!aodEnabled) {
+        setAodVal.textContent = "No ›";
+      } else if (aodShowClock && aodPhrase.trim()) {
+        setAodVal.textContent = "Reloj + frase ›";
+      } else if (aodShowClock) {
+        setAodVal.textContent = "Reloj ›";
+      } else if (aodPhrase.trim()) {
+        setAodVal.textContent = "Frase ›";
+      } else {
+        setAodVal.textContent = "Sí ›";
+      }
+      aodToggleVal.textContent = aodEnabled ? "Sí" : "No";
+      aodToggleVal.classList.toggle("on", aodEnabled);
+      const aodSchedBtn = document.getElementById("aod-schedule-btn");
+      const aodSchedVal = document.getElementById("aod-schedule-val");
+      const aodSchedModeVal = document.getElementById("aod-sched-mode-val");
+      const aodSchedRange = document.getElementById("aod-schedule-range");
+      if (aodSchedVal) {
+        aodSchedVal.textContent = aodScheduleMode === "always"
+          ? "Siempre ›"
+          : `${aodStartTime} – ${aodEndTime} ›`;
+      }
+      if (aodSchedModeVal) {
+        aodSchedModeVal.textContent = aodScheduleMode === "always" ? "Siempre ▾" : "Programado ▾";
+      }
+      if (aodSchedRange) {
+        aodSchedRange.style.display = aodScheduleMode === "scheduled" ? "flex" : "none";
+      }
+      if (aodSchedBtn) {
+        aodSchedBtn.style.opacity = aodEnabled ? "1" : "0.4";
+        aodSchedBtn.style.pointerEvents = aodEnabled ? "auto" : "none";
+      }
+      const phraseSummary = document.getElementById("aod-phrase-summary");
+      if (phraseSummary) {
+        const clean = aodPhrase.trim().replace(/\*/g, "");
+        phraseSummary.textContent = clean
+          ? `${clean.length > 18 ? clean.slice(0, 18) + "…" : clean} ›`
+          : "Ninguna ›";
+      }
+      aodClockToggleVal.textContent = aodShowClock ? "Sí" : "No";
+      aodClockToggleVal.classList.toggle("on", aodShowClock);
+      if (aodStyleBtn) {
+        aodStyleBtn.style.opacity = aodShowClock ? "1" : "0.4";
+        aodStyleBtn.style.pointerEvents = aodShowClock ? "auto" : "none";
+      }
+      aodStyleVal.textContent = aodClockStyle === "same"
+        ? "Igual al inicio ›"
+        : `${clockLabels[aodClockStyle]} ›`;
+      const sizeValEl = document.getElementById("aod-size-val");
+      const weightValEl = document.getElementById("aod-weight-val");
+      const italicValEl = document.getElementById("aod-italic-val");
+      const alignValEl = document.getElementById("aod-align-val");
+      if (sizeValEl) sizeValEl.textContent = `${aodPhraseSizes[aodSizeIdx].label} ▾`;
+      if (weightValEl) weightValEl.textContent = `${aodPhraseWeights[aodWeightIdx].label} ▾`;
+      if (italicValEl) italicValEl.textContent = `${aodPhraseItalic ? "Cursiva" : "Normal"} ▾`;
+      if (alignValEl) alignValEl.textContent = `${aodPhraseAligns[aodAlignIdx].label} ▾`;
+    }
+
+    function renderAodContent(targetEl) {
+      targetEl.innerHTML = "";
+      if (!aodEnabled && !focusModeEnabled) {
+        const offMsg = document.createElement("div");
+        offMsg.className = "aod-phrase-text";
+        offMsg.style.color = "#363940";
+        offMsg.textContent = "AOD desactivado";
+        targetEl.appendChild(offMsg);
+        return;
+      }
+
+      if (focusModeEnabled) {
+        const wrap = document.createElement("div");
+        wrap.className = "aod-focus-wrap";
+        const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, "0");
+        const s = String(focusSecondsLeft % 60).padStart(2, "0");
+        const total = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+        const pct = Math.max(0, (focusSecondsLeft / total) * 100);
+        wrap.innerHTML = `
+          <div class="pomodoro-phase-lbl">${focusPhase === "work" ? "Enfoque" : "Descanso"}</div>
+          <div class="aod-focus-timer">${m}:${s}</div>
+          <div class="focus-home-track"><div class="focus-home-fill" style="width:${pct}%"></div></div>
+        `;
+        targetEl.appendChild(wrap);
+      } else if (aodShowClock) {
+        const key = aodClockStyle === "same" ? currentClockKey : aodClockStyle;
+        const source = headers[key];
+        if (source) {
+          const slot = document.createElement("div");
+          slot.className = "aod-clock-slot";
+          const clone = source.cloneNode(true);
+          clone.removeAttribute("id");
+          clone.classList.remove("hidden");
+          clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+          slot.appendChild(clone);
+          targetEl.appendChild(slot);
+        }
+      }
+
+      if (aodPhrase.trim()) {
+        const p = document.createElement("div");
+        p.className = "aod-phrase-text";
+        const baseW = aodPhraseWeights[aodWeightIdx].val;
+        const emphW = 700;
+        p.style.fontSize = `${aodPhraseSizes[aodSizeIdx].px}px`;
+        p.style.fontWeight = String(baseW);
+        p.style.fontStyle = aodPhraseItalic ? "italic" : "normal";
+        p.style.textAlign = aodPhraseAligns[aodAlignIdx].val;
+        p.style.width = "100%";
+        p.style.maxWidth = "270px";
+        if (!aodShowClock && !focusModeEnabled) {
+          p.style.color = "var(--text-primary)";
+        }
+        const safe = aodPhrase.trim()
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        p.innerHTML = safe.replace(/\*([^*]+)\*/g, `<span style="font-weight:${emphW};color:var(--text-primary)">$1</span>`);
+        targetEl.appendChild(p);
+      }
+    }
+
+    function isAodAllowedNow() {
+      if (!aodEnabled) return false;
+      if (aodScheduleMode === "always") return true;
+      const [sh, sm] = aodStartTime.split(":").map(Number);
+      const [eh, em] = aodEndTime.split(":").map(Number);
+      const startM = (sh || 0) * 60 + (sm || 0);
+      const endM = (eh || 0) * 60 + (em || 0);
+      const now = new Date();
+      const nowM = now.getHours() * 60 + now.getMinutes();
+      if (startM === endM) return true;
+      return startM < endM
+        ? (nowM >= startM && nowM < endM)
+        : (nowM >= startM || nowM < endM);
+    }
+
+    function renderAodStage() {
+      const livePreview = document.getElementById("aod-live-preview");
+      if (livePreview && aodPickerDrawer.classList.contains("open")) {
+        renderAodContent(livePreview);
+      }
+
+      if (!screenOffOverlay.classList.contains("active")) return;
+      aodStage.innerHTML = "";
+      if (focusModeEnabled) {
+        screenOffHint.textContent = "Toca para volver al enfoque";
+        renderAodContent(aodStage);
+      } else if (!isAodAllowedNow()) {
+        screenOffHint.textContent = "Toca para encender";
+      } else {
+        screenOffHint.textContent = "Toca para desbloquear";
+        renderAodContent(aodStage);
+      }
+    }
+
+    function openAodOverlay() {
+      screenOffOverlay.classList.add("active");
+      renderAodStage();
+    }
+
+    screenOffOverlay.onclick = () => screenOffOverlay.classList.remove("active");
+
+    document.getElementById("set-aod-btn").onclick = () => {
+      updateAodSummaryLabel();
+      aodPickerDrawer.classList.add("open");
+      renderAodStage();
+    };
+    const aodHeader = aodPickerDrawer.querySelector(".clock-picker-header");
+    if (aodHeader) aodHeader.onclick = () => aodPickerDrawer.classList.remove("open");
+    document.getElementById("aod-done-btn").onclick = () => aodPickerDrawer.classList.remove("open");
+    document.getElementById("aod-toggle-btn").onclick = () => {
+      aodEnabled = !aodEnabled;
+      updateAodSummaryLabel();
+      renderAodStage();
+    };
+    const aodScheduleSheet = document.getElementById("aod-schedule-sheet");
+    const aodPhraseSheet = document.getElementById("aod-phrase-sheet");
+    let activeTimeEdit = "start";
+    const aodFromBtn = document.getElementById("aod-from-btn");
+    const aodToBtn = document.getElementById("aod-to-btn");
+    const aodTimeStepper = document.getElementById("aod-time-stepper");
+    const aodFromSlot = document.getElementById("aod-from-stepper-slot");
+    const aodToSlot = document.getElementById("aod-to-stepper-slot");
+    const aodStepperHr = document.getElementById("aod-stepper-hr");
+    const aodStepperMin = document.getElementById("aod-stepper-min");
+
+    document.getElementById("aod-schedule-btn").onclick = () => {
+      if (!activeTimeEdit) activeTimeEdit = "start";
+      renderAodTimeStepper();
+      updateAodSummaryLabel();
+      openSheet(aodScheduleSheet);
+    };
+    document.getElementById("aod-sched-mode-btn").onclick = () => {
+      aodScheduleMode = aodScheduleMode === "always" ? "scheduled" : "always";
+      if (aodScheduleMode === "scheduled" && !activeTimeEdit) activeTimeEdit = "start";
+      renderAodTimeStepper();
+      updateAodSummaryLabel();
+    };
+
+    function renderAodTimeStepper() {
+      const fromValEl = document.getElementById("aod-from-val");
+      const toValEl = document.getElementById("aod-to-val");
+      if (fromValEl) fromValEl.textContent = `${aodStartTime} ${activeTimeEdit === "start" ? "▾" : "›"}`;
+      if (toValEl) toValEl.textContent = `${aodEndTime} ${activeTimeEdit === "end" ? "▾" : "›"}`;
+      if (!aodTimeStepper) return;
+      if (!activeTimeEdit) {
+        aodTimeStepper.style.display = "none";
+        return;
+      }
+      aodTimeStepper.style.display = "flex";
+      const targetSlot = activeTimeEdit === "start" ? aodFromSlot : aodToSlot;
+      if (targetSlot && aodTimeStepper.parentElement !== targetSlot) {
+        targetSlot.appendChild(aodTimeStepper);
+      }
+      const val = activeTimeEdit === "start" ? aodStartTime : aodEndTime;
+      const [h, m] = val.split(":");
+      aodStepperHr.textContent = h;
+      aodStepperMin.textContent = m;
+    }
+
+    function stepAodTime(deltaH, deltaM) {
+      if (!activeTimeEdit) return;
+      const val = activeTimeEdit === "start" ? aodStartTime : aodEndTime;
+      let [h, m] = val.split(":").map(Number);
+      h = (h + deltaH + 24) % 24;
+      m = (m + deltaM + 60) % 60;
+      const formatted = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      if (activeTimeEdit === "start") aodStartTime = formatted;
+      else aodEndTime = formatted;
+      renderAodTimeStepper();
+      updateAodSummaryLabel();
+    }
+
+    if (aodFromBtn) {
+      aodFromBtn.onclick = () => {
+        activeTimeEdit = activeTimeEdit === "start" ? null : "start";
+        renderAodTimeStepper();
+      };
+    }
+    if (aodToBtn) {
+      aodToBtn.onclick = () => {
+        activeTimeEdit = activeTimeEdit === "end" ? null : "end";
+        renderAodTimeStepper();
+      };
+    }
+    document.getElementById("aod-hr-minus").onclick = () => stepAodTime(-1, 0);
+    document.getElementById("aod-hr-plus").onclick = () => stepAodTime(1, 0);
+    document.getElementById("aod-min-minus").onclick = () => stepAodTime(0, -5);
+    document.getElementById("aod-min-plus").onclick = () => stepAodTime(0, 5);
+    document.getElementById("aod-stepper-done").onclick = () => {
+      closeSheet(aodScheduleSheet);
+      updateAodSummaryLabel();
+    };
+    document.getElementById("aod-clock-toggle-btn").onclick = () => {
+      aodShowClock = !aodShowClock;
+      updateAodSummaryLabel();
+      renderAodStage();
+    };
+    const aodStyleSheet = document.getElementById("aod-style-sheet");
+    const aodStyleList = document.getElementById("aod-style-list");
+    function renderAodStyleSheet() {
+      if (!aodStyleList) return;
+      aodStyleList.innerHTML = "";
+      const choices = ["same", ...clockKeys];
+      choices.forEach(choice => {
+        const row = document.createElement("button");
+        row.className = "setting-row";
+        const active = aodClockStyle === choice;
+        const label = choice === "same" ? "Igual al inicio" : clockLabels[choice];
+        row.innerHTML = `<span class="setting-name" style="color:${active ? "var(--text-primary)" : "var(--text-secondary)"}">${label}</span><span class="toggle-pill ${active ? "on" : ""}">${active ? "✓" : ""}</span>`;
+        row.onclick = () => {
+          aodClockStyle = choice;
+          updateAodSummaryLabel();
+          renderAodStage();
+          renderAodStyleSheet();
+        };
+        aodStyleList.appendChild(row);
+      });
+    }
+    document.getElementById("aod-style-btn").onclick = () => {
+      renderAodStyleSheet();
+      openSheet(aodStyleSheet);
+    };
+    document.getElementById("aod-style-done").onclick = () => closeSheet(aodStyleSheet);
+    document.getElementById("aod-phrase-row").onclick = () => {
+      openSheet(aodPhraseSheet);
+      setTimeout(() => aodPhraseInput.focus(), 180);
+    };
+    const aodPhraseConfirmBtn = document.getElementById("aod-phrase-confirm-btn");
+    aodPhraseInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        aodPhraseInput.blur();
+        closeSheet(aodPhraseSheet);
+      }
+    });
+    if (aodPhraseConfirmBtn) {
+      aodPhraseConfirmBtn.onclick = () => {
+        aodPhraseInput.blur();
+        closeSheet(aodPhraseSheet);
+      };
+    }
+    aodPhraseInput.addEventListener("input", () => {
+      aodPhrase = aodPhraseInput.value;
+      updateAodSummaryLabel();
+      renderAodStage();
+    });
+    if (aodSizeBtn) {
+      aodSizeBtn.onclick = () => {
+        aodSizeIdx = (aodSizeIdx + 1) % aodPhraseSizes.length;
+        updateAodSummaryLabel();
+        renderAodStage();
+      };
+    }
+    if (aodWeightBtn) {
+      aodWeightBtn.onclick = () => {
+        aodWeightIdx = (aodWeightIdx + 1) % aodPhraseWeights.length;
+        updateAodSummaryLabel();
+        renderAodStage();
+      };
+    }
+    if (aodItalicBtn) {
+      aodItalicBtn.onclick = () => {
+        aodPhraseItalic = !aodPhraseItalic;
+        updateAodSummaryLabel();
+        renderAodStage();
+      };
+    }
+    if (aodAlignBtn) {
+      aodAlignBtn.onclick = () => {
+        aodAlignIdx = (aodAlignIdx + 1) % aodPhraseAligns.length;
+        updateAodSummaryLabel();
+        renderAodStage();
+      };
+    }
+
+    launcherScreen.addEventListener("dblclick", e => {
+      if (e.target.closest("button, input, .bottom-sheet, .pause-overlay, .clock-picker-drawer")) return;
+      if (focusModeEnabled) {
+        openAodOverlay();
+        return;
+      }
+      const mode = dtapModes[dtapIdx].id;
+      if (mode === "off") {
+        openAodOverlay();
+      } else if (mode === "task") {
+        openControlDrawer();
+        setTimeout(() => taskAddInput.focus(), 220);
+      } else if (mode === "app") {
+        openItem(dtapAppChoices[dtapAppIdx], "Atajo de doble toque");
+      }
+    });
+
+    const pauseTimeOptions = ["5 min", "10 min", "15 min", "30 min", "Solo revisar"];
+    let pauseTimeIdx = 0;
+    const pauseTimeCycleBtn = document.getElementById("pause-time-cycle");
+    if (pauseTimeCycleBtn) {
+      pauseTimeCycleBtn.onclick = () => {
+        pauseTimeIdx = (pauseTimeIdx + 1) % pauseTimeOptions.length;
+        pauseTimeCycleBtn.textContent = `${pauseTimeOptions[pauseTimeIdx]} ▾`;
+      };
+    }
+
+    document.getElementById("pause-enter-btn").onclick = () => {
+      document.getElementById("pause-overlay").classList.remove("active");
+      if (pendingPauseItem) {
+        mockAppTitle.textContent = pendingPauseItem.name;
+        document.querySelector(".mock-app-sub").textContent = `Sesión consciente: ${pauseTimeOptions[pauseTimeIdx]}`;
+        mockAppScreen.classList.add("active");
+        pendingPauseItem = null;
+      }
+    };
+
+    document.getElementById("pause-cancel-btn").onclick = () => {
+      document.getElementById("pause-overlay").classList.remove("active");
+      pendingPauseItem = null;
+    };
+
+    let startX = null;
+    let startY = null;
+
+    function handleSwipeEnd(endX, endY) {
+      if (isReorderingHomeFav) return;
+      if (startX === null || startY === null) return;
+      const dx = startX - endX;
+      const dy = startY - endY;
+
+      // No disparar gestos de fondo si hay overlays o bottom sheets distintos del reloj abiertos
+      const openSheetEl = document.querySelector(".bottom-sheet.open");
+      const aodOpen = aodPickerDrawer.classList.contains("open");
+      const overlayOpen =
+        document.getElementById("pause-overlay").classList.contains("active") ||
+        document.getElementById("focus-cancel-overlay").classList.contains("active") ||
+        screenOffOverlay.classList.contains("active") ||
+        mockAppScreen.classList.contains("active");
+
+      if (overlayOpen || aodOpen || (openSheetEl && openSheetEl !== clockPickerDrawer)) {
+        startX = null;
+        startY = null;
+        return;
+      }
+
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 50) {
+        if (clockPickerDrawer.classList.contains("open")) {
+          if (dy < -50) closeClockPicker();
+        } else if (!focusModeEnabled && !appsDrawer.classList.contains("open") && !controlDrawer.classList.contains("open")) {
+          if (dy > 50 && !searchDrawer.classList.contains("open")) openSearch();
+          else if (dy < -50 && searchDrawer.classList.contains("open")) closeSearch();
+        }
+      } else if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 35) {
+        if (clockPickerDrawer.classList.contains("open")) {
+          const total = clockKeys.length;
+          const next = dx > 0
+            ? (previewClockIdx + 1) % total
+            : (previewClockIdx - 1 + total) % total;
+          renderClockSliderStage(next);
+        } else if (!focusModeEnabled && !searchDrawer.classList.contains("open") && Math.abs(dx) > 50) {
+          if (dx > 50) {
+            if (controlDrawer.classList.contains("open")) closeControlDrawer();
+            else if (!appsDrawer.classList.contains("open")) openAppsDrawer();
+          } else if (dx < -50) {
+            if (appsDrawer.classList.contains("open")) closeAppsDrawer();
+            else if (!controlDrawer.classList.contains("open")) openControlDrawer();
+          }
+        }
+      }
+      startX = null;
+      startY = null;
+    }
+
+    const swipeIgnoreSelector = "input, button, a, label, .task-list, .settings-section, .fav-picker-list, .apps-content, .search-results, .az-list-scroll, .focus-home-tasks";
+    phone.addEventListener("touchstart", e => {
+      if (e.target.closest(swipeIgnoreSelector)) {
+        startX = null;
+        startY = null;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    phone.addEventListener("touchend", e => {
+      handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    });
+
+    phone.addEventListener("mousedown", e => {
+      if (e.target.closest(swipeIgnoreSelector)) return;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    window.addEventListener("mouseup", e => {
+      handleSwipeEnd(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (document.querySelector(".bottom-sheet.open")) { closeAllSheets(); return; }
+        if (clockPickerDrawer.classList.contains("open")) { closeClockPicker(); return; }
+        if (searchDrawer.classList.contains("open")) closeSearch();
+        if (appsDrawer.classList.contains("open")) closeAppsDrawer();
+        if (controlDrawer.classList.contains("open")) closeControlDrawer();
+      }
+    });
+
+    // Selector de estilos de cabecera
+    const headers = {
+      editorial: document.getElementById("header-editorial"),
+      stacked: document.getElementById("header-stacked"),
+      focus: document.getElementById("header-focus"),
+      blocks: document.getElementById("header-blocks"),
+      overlap: document.getElementById("header-overlap"),
+      analog: document.getElementById("header-analog"),
+      analogFull: document.getElementById("header-analog-full"),
+      dotmatrix: document.getElementById("header-dotmatrix"),
+      analogNumeral: document.getElementById("header-analog-numeral"),
+      binary: document.getElementById("header-binary")
+    };
+
+    function updateBinaryClock(hh, mm, ss) {
+      const grid = document.getElementById("binary-grid");
+      if (!grid) return;
+      const showSec = clockConfig.binary.showSeconds;
+      const digits = [
+        { val: Number(hh[0]), bits: 2, pair: 0 },
+        { val: Number(hh[1]), bits: 4, pair: 0 },
+        { val: Number(mm[0]), bits: 3, pair: 1 },
+        { val: Number(mm[1]), bits: 4, pair: 1 }
+      ];
+      if (showSec) {
+        digits.push({ val: Number(ss[0]), bits: 3, pair: 2 }, { val: Number(ss[1]), bits: 4, pair: 2 });
+      }
+      grid.innerHTML = "";
+      grid.title = showSec ? `Hora actual: ${hh}:${mm}:${ss}` : `Hora actual: ${hh}:${mm}`;
+
+      const pairCount = showSec ? 3 : 2;
+      const pairs = Array.from({ length: pairCount }, () => {
+        const p = document.createElement("div");
+        p.className = "binary-pair";
+        return p;
+      });
+
+      digits.forEach(d => {
+        const col = document.createElement("div");
+        col.className = "binary-col";
+        for (let b = d.bits - 1; b >= 0; b--) {
+          const dot = document.createElement("div");
+          const isOn = (d.val & (1 << b)) !== 0;
+          dot.className = `binary-dot ${isOn ? "on" : ""}`;
+          col.appendChild(dot);
+        }
+        pairs[d.pair].appendChild(col);
+      });
+
+      pairs.forEach(p => grid.appendChild(p));
+    }
+
+    const dotDigits = {
+      "0": ["0111110","1111111","1100011","1100011","1100011","1100011","1100011","1100011","1111111","0111110"],
+      "1": ["0011100","0111100","1111100","0011100","0011100","0011100","0011100","0011100","1111111","1111111"],
+      "2": ["0111110","1111111","1100011","0000011","0001110","0011100","0111000","1110000","1111111","1111111"],
+      "3": ["0111110","1111111","0000011","0000011","0011110","0011110","0000011","0000011","1111111","0111110"],
+      "4": ["0001110","0011110","0110110","1100110","1100110","1111111","1111111","0000110","0000110","0000110"],
+      "5": ["1111111","1111111","1100000","1100000","1111110","0000011","0000011","1100011","1111111","0111110"],
+      "6": ["0111110","1111111","1100000","1100000","1111110","1100011","1100011","1100011","1111111","0111110"],
+      "7": ["1111111","1111111","1100011","0000110","0001100","0011000","0011000","0011000","0011000","0011000"],
+      "8": ["0111110","1111111","1100011","1100011","0111110","0111110","1100011","1100011","1111111","0111110"],
+      "9": ["0111110","1111111","1100011","1100011","1100011","0111111","0000011","0000011","1111111","0111110"]
+    };
+
+    function updateDotMatrixClock(hh, mm, ss) {
+      const svg = document.getElementById("dotmatrix-svg");
+      if (!svg) return;
+      const chars = [hh[0], hh[1], mm[0], mm[1]];
+      const offsets = [0, 66, 144, 210];
+      const svgNS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+
+      chars.forEach((ch, idx) => {
+        const pattern = dotDigits[ch];
+        const ox = offsets[idx];
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 7; c++) {
+            if (pattern[r][c] === "1") {
+              const dot = document.createElementNS(svgNS, "circle");
+              dot.setAttribute("cx", ox + c * 8 + 4);
+              dot.setAttribute("cy", r * 8 + 4);
+              dot.setAttribute("r", "3.2");
+              dot.setAttribute("fill", "#f2f2f2");
+              svg.appendChild(dot);
+            }
+          }
+        }
+      });
+
+      if (clockConfig.dotmatrix.showSeconds) {
+        // Segundos en matriz más pequeña a la derecha
+        [ss[0], ss[1]].forEach((ch, idx) => {
+          const pattern = dotDigits[ch];
+          const ox = 278 + idx * 32;
+          for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 7; c++) {
+              if (pattern[r][c] === "1") {
+                const dot = document.createElementNS(svgNS, "circle");
+                dot.setAttribute("cx", ox + c * 3.8 + 2);
+                dot.setAttribute("cy", 38 + r * 3.8 + 2);
+                dot.setAttribute("r", "1.5");
+                dot.setAttribute("fill", "#7c828f");
+                svg.appendChild(dot);
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function buildFullAnalogDial() {
+      const dial = document.getElementById("analog-full-dial");
+      if (!dial) return;
+      const svgNS = "http://www.w3.org/2000/svg";
+      const cx = 90, cy = 90;
+
+      // 60 marcas de minutos
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6 - 90) * (Math.PI / 180);
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 79 : 81;
+        const r2 = 85;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", cx + Math.cos(angle) * r1);
+        line.setAttribute("y1", cy + Math.sin(angle) * r1);
+        line.setAttribute("x2", cx + Math.cos(angle) * r2);
+        line.setAttribute("y2", cy + Math.sin(angle) * r2);
+        line.setAttribute("stroke", isHour ? "#525866" : "#252830");
+        line.setAttribute("stroke-width", isHour ? "1.8" : "1");
+        line.setAttribute("stroke-linecap", "round");
+        dial.appendChild(line);
+      }
+
+      // 12 números de horas
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30 - 90) * (Math.PI / 180);
+        const r = 64;
+        const text = document.createElementNS(svgNS, "text");
+        text.setAttribute("x", cx + Math.cos(angle) * r);
+        text.setAttribute("y", cy + Math.sin(angle) * r + 4);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("fill", "#8c929e");
+        text.setAttribute("font-size", "11");
+        text.setAttribute("font-weight", "500");
+        text.setAttribute("font-family", "Inter, sans-serif");
+        text.textContent = h;
+        dial.appendChild(text);
+      }
+    }
+    buildFullAnalogDial();
+
+    function updateAllClocks() {
+      const now = new Date();
+      const hrs24 = now.getHours();
+      const hrsDisplay = use24h ? hrs24 : (hrs24 % 12 || 12);
+      const mins = now.getMinutes();
+      const secs = now.getSeconds();
+      const hh = String(hrsDisplay).padStart(2, "0");
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      const fullTime = `${hh}:${mm}`;
+
+      if (focusModeEnabled && !focusPaused) {
+        if (focusSecondsLeft > 0) {
+          focusSecondsLeft--;
+        } else {
+          focusPhase = focusPhase === "work" ? "break" : "work";
+          focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+          renderMenu();
+        }
+        const total = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+        const timerEl = document.getElementById("focus-home-timer");
+        const fillEl = document.getElementById("focus-home-fill");
+        const fm = String(Math.floor(focusSecondsLeft / 60)).padStart(2, "0");
+        const fs = String(focusSecondsLeft % 60).padStart(2, "0");
+        if (timerEl) timerEl.textContent = `${fm}:${fs}`;
+        if (fillEl) fillEl.style.width = `${Math.max(0, (focusSecondsLeft / total) * 100)}%`;
+      }
+
+      const days = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+      const months = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+      const dateStr = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+      // Barra de estado y textos digitales
+      const statusTime = document.getElementById("status-time");
+      if (statusTime) statusTime.textContent = fullTime;
+
+      document.querySelectorAll(".live-hr").forEach(el => el.textContent = hh);
+      document.querySelectorAll(".live-min").forEach(el => el.textContent = mm);
+      document.querySelectorAll(".live-full-time").forEach(el => el.textContent = fullTime);
+      document.querySelectorAll(".live-sec").forEach(el => el.textContent = `:${ss}`);
+      document.querySelectorAll(".live-sec-plain").forEach(el => el.textContent = `${ss}s`);
+      document.querySelectorAll(".live-date").forEach(el => el.textContent = dateStr);
+
+      const edHr = document.querySelector(".ed-hr");
+      const edMin = document.querySelector(".ed-min");
+      if (edHr) edHr.textContent = hh;
+      if (edMin) edMin.textContent = `:${mm}`;
+
+      // Progreso del día en Editorial
+      const dayPct = Math.round(((hrs24 * 60 + mins) / 1440) * 100);
+      const fill = document.getElementById("day-progress-fill");
+      const track = document.getElementById("day-progress-track");
+      if (fill) fill.style.width = `${dayPct}%`;
+      if (track) track.title = `Progreso del día (${dayPct}%)`;
+
+      // Segmentos Mañana (5-11), Tarde (12-18), Noche (19-4) con progreso continuo
+      const segM = document.getElementById("seg-morning");
+      const segA = document.getElementById("seg-afternoon");
+      const segN = document.getElementById("seg-night");
+      if (segM && segA && segN) {
+        const totalMins = hrs24 * 60 + mins;
+        const setSeg = (col, state, pct) => {
+          col.classList.toggle("active", state === "active");
+          const bar = col.querySelector(".day-seg");
+          const fill = col.querySelector(".day-seg-fill");
+          bar.classList.toggle("past", state === "past");
+          if (fill) fill.style.width = `${pct}%`;
+        };
+        if (hrs24 >= 5 && hrs24 < 12) {
+          const pctM = Math.max(4, Math.min(100, ((totalMins - 300) / 420) * 100));
+          setSeg(segM, "active", pctM);
+          setSeg(segA, "future", 0);
+          setSeg(segN, "future", 0);
+        } else if (hrs24 >= 12 && hrs24 < 19) {
+          const pctA = Math.max(4, Math.min(100, ((totalMins - 720) / 420) * 100));
+          setSeg(segM, "past", 100);
+          setSeg(segA, "active", pctA);
+          setSeg(segN, "future", 0);
+        } else {
+          const nightMins = hrs24 >= 19 ? (totalMins - 1140) : (totalMins + 300);
+          const pctN = Math.max(4, Math.min(100, (nightMins / 600) * 100));
+          setSeg(segM, "past", 100);
+          setSeg(segA, "past", 100);
+          setSeg(segN, "active", pctN);
+        }
+      }
+
+      // Relojes analógicos
+      const secDeg = secs * 6;
+      const minDeg = mins * 6 + secs * 0.1;
+      const hrDeg = (hrs24 % 12) * 30 + mins * 0.5;
+      const hands = [
+        ["analog-sec-hand", secDeg, 80],
+        ["analog-min-hand", minDeg, 80],
+        ["analog-hr-hand", hrDeg, 80],
+        ["analog-full-sec", secDeg, 90],
+        ["analog-full-min", minDeg, 90],
+        ["analog-full-hr", hrDeg, 90],
+        ["analog-num-sec", secDeg, 90],
+        ["analog-num-min", minDeg, 90],
+        ["analog-num-hr", hrDeg, 90]
+      ];
+      hands.forEach(([id, deg, c]) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute("transform", `rotate(${deg} ${c} ${c})`);
+      });
+
+      updateDotMatrixClock(hh, mm, ss);
+      updateBinaryClock(hh, mm, ss);
+      if (typeof syncClockStageLive === "function") syncClockStageLive();
+      if (typeof renderAodStage === "function") renderAodStage();
+    }
+
+    updateAllClocks();
+    setInterval(updateAllClocks, 1000);
+
+    const controlHeader = controlDrawer.querySelector(".control-header");
+    if (controlHeader) controlHeader.onclick = closeControlDrawer;
+    const appsHeader = appsDrawer.querySelector(".apps-drawer-header");
+    if (appsHeader) appsHeader.onclick = closeAppsDrawer;
+    const clockHeader = clockPickerDrawer.querySelector(".clock-picker-header");
+    if (clockHeader) clockHeader.onclick = closeClockPicker;
+
+    // Mantener pulsado el reloj en Inicio para cambiar su estilo
+    launcherScreen.querySelectorAll(".header-block").forEach(hdr => {
+      let clockLP = null;
+      let lpStartX = 0;
+      let lpStartY = 0;
+      const startClockLP = (x, y) => {
+        if (focusModeEnabled) return;
+        lpStartX = x;
+        lpStartY = y;
+        clockLP = setTimeout(() => {
+          clockLP = null;
+          openClockPicker();
+        }, 450);
+      };
+      const moveClockLP = (x, y) => {
+        if (clockLP && (Math.abs(x - lpStartX) > 10 || Math.abs(y - lpStartY) > 10)) {
+          clearTimeout(clockLP);
+          clockLP = null;
+        }
+      };
+      const cancelClockLP = () => {
+        if (clockLP) {
+          clearTimeout(clockLP);
+          clockLP = null;
+        }
+      };
+      hdr.addEventListener("mousedown", e => startClockLP(e.clientX, e.clientY));
+      hdr.addEventListener("mousemove", e => moveClockLP(e.clientX, e.clientY));
+      hdr.addEventListener("mouseup", cancelClockLP);
+      hdr.addEventListener("mouseleave", cancelClockLP);
+      hdr.addEventListener("touchstart", e => startClockLP(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      hdr.addEventListener("touchmove", e => moveClockLP(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      hdr.addEventListener("touchend", cancelClockLP);
+      hdr.addEventListener("touchcancel", cancelClockLP);
+    });
+
+    renderMenu();
+  </script>
+</body>
+</html>
