@@ -12,7 +12,7 @@
       --amoled: #000000;
       --text-primary: #f2f2f2;
       --text-secondary: #989da6;
-      --text-muted: #767c87;
+      --text-muted: #828894;
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
@@ -759,10 +759,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      gap: 2px;
+      justify-content: safe flex-end;
+      gap: 0;
       padding: 4px 0;
       flex-shrink: 0;
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
     }
     .az-index-btn {
       background: none;
@@ -771,8 +774,8 @@
       font-family: "Inter", var(--font-sans);
       font-size: 11px;
       font-weight: 400;
-      min-width: 30px;
-      min-height: 24px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
@@ -841,7 +844,7 @@
       right: 0;
       top: 50%;
       transform: translateY(-50%);
-      width: 24px;
+      width: 48px;
       height: 64px;
       background: transparent;
       cursor: pointer;
@@ -870,7 +873,7 @@
       left: 0;
       top: 50%;
       transform: translateY(-50%);
-      width: 24px;
+      width: 48px;
       height: 64px;
       background: transparent;
       cursor: pointer;
@@ -1009,8 +1012,8 @@
       color: var(--text-muted);
       font-size: 16px;
       cursor: pointer;
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 48px;
+      min-height: 48px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1461,8 +1464,8 @@
       color: var(--text-muted);
       font-size: 15px;
       cursor: pointer;
-      min-width: 40px;
-      min-height: 40px;
+      min-width: 48px;
+      min-height: 48px;
       align-items: center;
       justify-content: center;
       display: none;
@@ -1830,8 +1833,8 @@
       font-family: "Inter", var(--font-sans);
       font-size: 16px;
       font-weight: 300;
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
@@ -1865,8 +1868,8 @@
       font-family: "Inter", var(--font-sans);
       font-size: 22px;
       font-weight: 300;
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 48px;
+      min-height: 48px;
       border-radius: 10px;
       cursor: pointer;
       display: flex;
@@ -2184,12 +2187,18 @@
       align-items: center;
     }
     .clock-dot {
+      position: relative;
       width: 5px;
       height: 5px;
       border-radius: 50%;
       background: #282c36;
       transition: all 0.15s ease;
       cursor: pointer;
+    }
+    .clock-dot::after {
+      content: "";
+      position: absolute;
+      inset: -21.5px -4px;
     }
     .clock-dot.active {
       background: #e2e5eb;
@@ -2230,6 +2239,62 @@
         border-radius: 0;
         border: none;
         box-shadow: none;
+      }
+    }
+
+    @media (max-height: 500px) {
+      body {
+        padding: 0;
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 0;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .launcher-screen {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 56px 52px;
+        gap: 24px;
+        overflow: hidden;
+      }
+      .launcher-screen > .header-block:not(.hidden) {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+      }
+      .menu-area {
+        min-height: 0;
+        max-height: 100%;
+        flex: 1;
+        gap: 2px;
+        justify-content: safe center;
+        overflow-y: auto;
+      }
+      .control-drawer,
+      .apps-drawer,
+      .aod-picker-drawer {
+        overflow-y: auto;
+      }
+      .swipe-zone {
+        height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
 
@@ -2496,7 +2561,7 @@
       <div class="apps-content" id="apps-content" role="tabpanel" aria-labelledby="tab-apps-categories"></div>
 
       <div class="apps-feedback-slot">
-        <span class="apps-feedback-badge" id="apps-feedback-badge"></span>
+        <span class="apps-feedback-badge" id="apps-feedback-badge" role="status" aria-live="polite" aria-atomic="true"></span>
       </div>
 
       <div class="apps-view-tabs" role="tablist" aria-label="Vistas de aplicaciones">
@@ -2577,15 +2642,15 @@
     </div>
 
     <!-- Confirmación para cancelar Modo Enfoque -->
-    <div class="pause-overlay" id="focus-cancel-overlay">
-      <div class="pause-app">Modo Enfoque</div>
+    <div class="pause-overlay" id="focus-cancel-overlay" role="dialog" aria-modal="true" aria-labelledby="focus-cancel-title">
+      <div class="pause-app" id="focus-cancel-title">Modo Enfoque</div>
       <div class="pause-msg">¿Terminar la sesión actual?</div>
       <button class="pause-enter-btn" id="focus-confirm-no">Seguir enfocado</button>
       <button class="pause-cancel-btn" id="focus-confirm-yes">Terminar sesión</button>
     </div>
 
     <!-- Overlay de Pausa Consciente -->
-    <div class="pause-overlay" id="pause-overlay">
+    <div class="pause-overlay" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-msg">
       <div class="pause-app" id="pause-app-name">WhatsApp</div>
       <div class="pause-msg" id="pause-msg" style="margin-bottom: 8px;">Elige tu tiempo en WhatsApp</div>
       <div class="apps-editorial-sub" id="pause-usage-sub" style="margin-bottom: 20px;">Hoy: 28 min</div>
@@ -2682,18 +2747,18 @@
           <div id="aod-time-stepper" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 14px; color: var(--text-primary);">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <button class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="font-size:20px;">−</button>
                 <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">22</span>
-                <button class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+                <button class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
             </div>
             <span style="color: var(--text-muted); font-size:24px; font-weight:200; padding-bottom: 18px;">:</span>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <button class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="font-size:20px;">−</button>
                 <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">00</span>
-                <button class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+                <button class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
             </div>
@@ -2752,14 +2817,14 @@
     </div>
 
     <!-- Pantalla apagada / AOD simulado (doble toque) -->
-    <div class="screen-off-overlay" id="screen-off-overlay">
+    <div class="screen-off-overlay" id="screen-off-overlay" role="button" tabindex="0" aria-label="Pantalla apagada. Toca o pulsa Enter para volver">
       <span></span>
       <div class="aod-stage" id="aod-stage"></div>
       <span class="screen-off-hint" id="screen-off-hint">Toca para encender</span>
     </div>
 
     <!-- App abierta simulada -->
-    <div class="mock-app-screen" id="mock-app-screen">
+    <div class="mock-app-screen" id="mock-app-screen" role="dialog" aria-modal="true" aria-labelledby="mock-app-title">
       <div class="mock-app-title" id="mock-app-title">Teléfono</div>
       <div class="mock-app-sub">Aplicación abierta.</div>
       <button class="back-home-btn" id="back-home-btn">Volver al inicio</button>
@@ -3052,6 +3117,9 @@
         const phaseLbl = document.createElement("div");
         phaseLbl.className = "pomodoro-phase-lbl";
         phaseLbl.id = "pomodoro-phase-lbl";
+        phaseLbl.setAttribute("role", "status");
+        phaseLbl.setAttribute("aria-live", "polite");
+        phaseLbl.setAttribute("aria-atomic", "true");
         phaseLbl.textContent = focusCompleted
           ? (focusPhase === "work" ? "Enfoque terminado" : "Descanso terminado")
           : (focusPhase === "work" ? "Enfoque" : "Descanso");
@@ -3417,7 +3485,60 @@
       searchInput.blur();
     }
 
+    const overlayStack = [];
+    function openFullOverlay(el, focusSelector = null, customTrigger = null) {
+      if (!el || el.classList.contains("active")) return;
+      const trigger = customTrigger || (
+        document.activeElement && document.activeElement !== document.body && !el.contains(document.activeElement)
+          ? document.activeElement
+          : null
+      );
+      const container = document.getElementById("phone");
+      const savedInert = new Map();
+      if (container) {
+        Array.from(container.children).forEach(child => {
+          if (child === el) return;
+          savedInert.set(child, child.inert);
+          setPanelInert(child, true);
+        });
+      }
+      overlayStack.push({ el, trigger, savedInert });
+      setPanelInert(el, false);
+      el.classList.add("active");
+      requestAnimationFrame(() => {
+        const target = focusSelector ? el.querySelector(focusSelector) : null;
+        if (target) {
+          target.focus({ preventScroll: true });
+        } else if (el.getAttribute("tabindex") === "0") {
+          el.focus({ preventScroll: true });
+        } else {
+          if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+          el.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    function closeFullOverlay(el, restoreFocus = true) {
+      if (!el || !el.classList.contains("active")) return null;
+      const idx = overlayStack.findIndex(entry => entry.el === el);
+      const entry = idx >= 0 ? overlayStack.splice(idx, 1)[0] : null;
+      el.classList.remove("active");
+      setPanelInert(el, true);
+      if (entry && entry.savedInert) {
+        entry.savedInert.forEach((wasInert, child) => {
+          if (child && child.isConnected) child.inert = wasInert;
+        });
+      }
+      if (restoreFocus && overlayStack.length === 0) {
+        restoreFocusAfterSheet(entry ? entry.trigger : null);
+      }
+      return entry ? entry.trigger : null;
+    }
+
     function openItem(name, subtitle = "Aplicación abierta.") {
+      const originTrigger = document.activeElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
       closeSearch();
       if (typeof closeAppsDrawer === "function") closeAppsDrawer();
       if (typeof closeControlDrawer === "function") closeControlDrawer();
@@ -3429,18 +3550,24 @@
         if (pauseMsgEl) pauseMsgEl.textContent = `Elige tu tiempo en ${name}`;
         const usageEl = document.getElementById("pause-usage-sub");
         if (usageEl) usageEl.textContent = `Hoy: ${appUsageMinutes[name] || 5} min`;
-        document.getElementById("pause-overlay").classList.add("active");
+        openFullOverlay(document.getElementById("pause-overlay"), "#pause-enter-btn", originTrigger);
         return;
       }
 
       mockAppTitle.textContent = name;
       document.querySelector(".mock-app-sub").textContent = subtitle;
-      mockAppScreen.classList.add("active");
+      openFullOverlay(mockAppScreen, "#back-home-btn", originTrigger);
     }
 
     backHomeBtn.onclick = () => {
-      mockAppScreen.classList.remove("active");
+      closeFullOverlay(mockAppScreen, true);
     };
+    mockAppScreen.addEventListener("keydown", e => {
+      if (e.key === "Tab" && mockAppScreen.classList.contains("active")) {
+        e.preventDefault();
+        backHomeBtn.focus({ preventScroll: true });
+      }
+    });
 
     let firstQuickAction = null;
     searchInput.addEventListener("input", e => renderSearch(e.target.value));
@@ -3464,16 +3591,17 @@
     if (dh) dh.onclick = closeSearch;
     const focusCancelOverlay = document.getElementById("focus-cancel-overlay");
     document.getElementById("focus-confirm-yes").onclick = () => {
-      focusCancelOverlay.classList.remove("active");
+      closeFullOverlay(focusCancelOverlay, false);
       exitFocusMode();
+      restoreFocusAfterSheet(null);
     };
     document.getElementById("focus-confirm-no").onclick = () => {
-      focusCancelOverlay.classList.remove("active");
+      closeFullOverlay(focusCancelOverlay, true);
     };
 
     swipeZone.onclick = () => {
       if (focusModeEnabled) {
-        focusCancelOverlay.classList.add("active");
+        openFullOverlay(focusCancelOverlay, "#focus-confirm-no", swipeZone);
       } else {
         openSearch();
       }
@@ -4357,8 +4485,8 @@
         const editBtn = document.createElement("button");
         editBtn.className = "fav-x-btn";
         editBtn.style.fontSize = "14px";
-        editBtn.style.minWidth = "36px";
-        editBtn.style.minHeight = "36px";
+        editBtn.style.minWidth = "48px";
+        editBtn.style.minHeight = "48px";
         editBtn.style.display = "inline-flex";
         editBtn.style.alignItems = "center";
         editBtn.style.justifyContent = "center";
@@ -4397,8 +4525,8 @@
 
         const rmBtn = document.createElement("button");
         rmBtn.className = "fav-x-btn";
-        rmBtn.style.minWidth = "36px";
-        rmBtn.style.minHeight = "36px";
+        rmBtn.style.minWidth = "48px";
+        rmBtn.style.minHeight = "48px";
         rmBtn.style.display = "inline-flex";
         rmBtn.style.alignItems = "center";
         rmBtn.style.justifyContent = "center";
@@ -4675,7 +4803,7 @@
       if (!aodEnabled && !focusModeEnabled) {
         const offMsg = document.createElement("div");
         offMsg.className = "aod-phrase-text";
-        offMsg.style.color = "#363940";
+        offMsg.style.color = "var(--text-muted)";
         offMsg.textContent = "AOD desactivado";
         targetEl.appendChild(offMsg);
         return;
@@ -4767,11 +4895,17 @@
     }
 
     function openAodOverlay() {
-      screenOffOverlay.classList.add("active");
+      openFullOverlay(screenOffOverlay);
       renderAodStage();
     }
 
-    screenOffOverlay.onclick = () => screenOffOverlay.classList.remove("active");
+    screenOffOverlay.onclick = () => closeFullOverlay(screenOffOverlay, true);
+    screenOffOverlay.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        closeFullOverlay(screenOffOverlay, true);
+      }
+    });
 
     let lastAodTrigger = null;
     function openAodPicker() {
@@ -5008,17 +5142,18 @@
     }
 
     document.getElementById("pause-enter-btn").onclick = () => {
-      document.getElementById("pause-overlay").classList.remove("active");
+      const pauseEl = document.getElementById("pause-overlay");
+      const originTrigger = closeFullOverlay(pauseEl, false);
       if (pendingPauseItem) {
         mockAppTitle.textContent = pendingPauseItem.name;
         document.querySelector(".mock-app-sub").textContent = `Sesión consciente: ${pauseTimeOptions[pauseTimeIdx]}`;
-        mockAppScreen.classList.add("active");
+        openFullOverlay(mockAppScreen, "#back-home-btn", originTrigger);
         pendingPauseItem = null;
       }
     };
 
     document.getElementById("pause-cancel-btn").onclick = () => {
-      document.getElementById("pause-overlay").classList.remove("active");
+      closeFullOverlay(document.getElementById("pause-overlay"), true);
       pendingPauseItem = null;
     };
 
@@ -5112,7 +5247,7 @@
       if (e.key === "Escape") {
         // Prioridad por z-index: cierra únicamente el overlay visualmente superior
         if (screenOffOverlay.classList.contains("active")) {
-          screenOffOverlay.classList.remove("active");
+          closeFullOverlay(screenOffOverlay, true);
           return;
         }
         if (document.querySelector(".bottom-sheet.open")) {
@@ -5120,17 +5255,17 @@
           return;
         }
         if (mockAppScreen.classList.contains("active")) {
-          mockAppScreen.classList.remove("active");
+          closeFullOverlay(mockAppScreen, true);
           return;
         }
         const focusCancelEl = document.getElementById("focus-cancel-overlay");
         if (focusCancelEl && focusCancelEl.classList.contains("active")) {
-          focusCancelEl.classList.remove("active");
+          closeFullOverlay(focusCancelEl, true);
           return;
         }
         const pauseOverlayEl = document.getElementById("pause-overlay");
         if (pauseOverlayEl && pauseOverlayEl.classList.contains("active")) {
-          pauseOverlayEl.classList.remove("active");
+          closeFullOverlay(pauseOverlayEl, true);
           pendingPauseItem = null;
           return;
         }
@@ -5445,6 +5580,9 @@
     });
     document.querySelectorAll(".bottom-sheet").forEach(s => {
       setPanelInert(s, !s.classList.contains("open"));
+    });
+    [focusCancelOverlay, document.getElementById("pause-overlay"), mockAppScreen, screenOffOverlay].forEach(ov => {
+      if (ov) setPanelInert(ov, !ov.classList.contains("active"));
     });
 
     // Mantener pulsado el reloj en Inicio para cambiar su estilo
