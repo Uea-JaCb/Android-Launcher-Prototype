@@ -36,6 +36,18 @@
       outline: none;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     body {
       background: #0a0b0d;
       color: var(--text-primary);
@@ -859,7 +871,7 @@
       width: 3px;
       height: 36px;
       border-radius: 3px;
-      background: #484d59;
+      background: #606675;
       transition: background 0.2s ease, height 0.2s ease;
     }
     .edge-apps-hint:hover::before {
@@ -888,7 +900,7 @@
       width: 3px;
       height: 36px;
       border-radius: 3px;
-      background: #484d59;
+      background: #606675;
       transition: background 0.2s ease, height 0.2s ease;
     }
     .edge-control-hint:hover::before {
@@ -1438,7 +1450,7 @@
       transition: border-color 0.15s ease;
     }
     .search-input-wrap:focus-within {
-      border-bottom-color: #3a3f4b;
+      border-bottom-color: #606675;
     }
     .search-icon {
       color: var(--text-muted);
@@ -1708,7 +1720,7 @@
       font-size: 11px;
       font-weight: 300;
       color: var(--text-muted);
-      animation: fadeIn 0.15s ease;
+      animation: none;
     }
     .inline-act-link {
       background: none;
@@ -2191,7 +2203,7 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: #282c36;
+      background: #606675;
       transition: all 0.15s ease;
       cursor: pointer;
     }
@@ -2499,8 +2511,8 @@
       <!-- 2. Intención / Actividades del día -->
       <div class="tasks-section">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-          <div class="section-kicker" id="control-tasks-kicker" style="margin-bottom: 0;">Actividades (3)</div>
-          <button class="fav-clear-top" id="tasks-clear-done-btn" style="padding: 0; display: none;">Limpiar hechas</button>
+          <div class="section-kicker" id="control-tasks-kicker" role="status" aria-live="polite" aria-atomic="true" style="margin-bottom: 0;">Actividades (3)</div>
+          <button type="button" class="fav-clear-top" id="tasks-clear-done-btn" style="padding: 0; display: none;">Limpiar hechas</button>
         </div>
         <div class="task-list" id="task-list"></div>
         <div class="task-add-wrap">
@@ -2511,36 +2523,36 @@
       <!-- 3. Ajustes del lanzador (junto al pulgar) -->
       <div class="settings-section">
         <div class="section-kicker" style="margin-bottom: 2px;">Bienestar</div>
-        <button class="setting-row" id="set-focus-btn" role="switch" aria-checked="false">
+        <button type="button" class="setting-row" id="set-focus-btn" role="switch" aria-checked="false">
           <span class="setting-name">Modo Enfoque</span>
           <span class="toggle-pill" id="set-focus-val">No</span>
         </button>
-        <button class="setting-row" id="set-pause-btn" role="switch" aria-checked="true">
+        <button type="button" class="setting-row" id="set-pause-btn" role="switch" aria-checked="true">
           <span class="setting-name">Pausa consciente</span>
           <span class="toggle-pill on" id="set-pause-val">Sí</span>
         </button>
-        <button class="setting-row" id="set-pause-apps-btn">
+        <button type="button" class="setting-row" id="set-pause-apps-btn">
           <span class="setting-name">Apps con pausa</span>
           <span class="setting-val" id="set-pause-apps-val">3 apps ›</span>
         </button>
         <div class="section-kicker" style="margin-top: 8px; margin-bottom: 2px;">Personalización</div>
-        <button class="setting-row" id="set-favs-btn">
+        <button type="button" class="setting-row" id="set-favs-btn">
           <span class="setting-name">Favoritas</span>
           <span class="setting-val" id="set-favs-val">7/7 ›</span>
         </button>
-        <button class="setting-row" id="set-clock-btn">
+        <button type="button" class="setting-row" id="set-clock-btn">
           <span class="setting-name">Estilo de reloj</span>
           <span class="setting-val" id="set-clock-val">Binario ›</span>
         </button>
-        <button class="setting-row" id="set-aod-btn">
+        <button type="button" class="setting-row" id="set-aod-btn">
           <span class="setting-name">AOD</span>
           <span class="setting-val" id="set-aod-val">Reloj ›</span>
         </button>
-        <button class="setting-row" id="set-dtap-btn">
+        <button type="button" class="setting-row" id="set-dtap-btn">
           <span class="setting-name">Doble toque en inicio</span>
           <span class="setting-val" id="set-dtap-val">Bloquear / AOD ›</span>
         </button>
-        <button class="setting-row" id="set-autoopen-btn" role="switch" aria-checked="false">
+        <button type="button" class="setting-row" id="set-autoopen-btn" role="switch" aria-checked="false">
           <span class="setting-name">Abrir única coincidencia</span>
           <span class="toggle-pill" id="set-autoopen-val">No</span>
         </button>
@@ -2565,12 +2577,12 @@
       </div>
 
       <div class="apps-view-tabs" role="tablist" aria-label="Vistas de aplicaciones">
-        <button class="apps-view-tab active" id="tab-apps-categories" role="tab" aria-selected="true" aria-controls="apps-content" tabindex="0" data-view="categories">Categorías</button>
-        <button class="apps-view-tab" id="tab-apps-az" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="az">Índice A–Z</button>
-        <button class="apps-view-tab" id="tab-apps-thumb" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="thumb">Por uso</button>
+        <button type="button" class="apps-view-tab active" id="tab-apps-categories" role="tab" aria-selected="true" aria-controls="apps-content" tabindex="0" data-view="categories">Categorías</button>
+        <button type="button" class="apps-view-tab" id="tab-apps-az" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="az">Índice A–Z</button>
+        <button type="button" class="apps-view-tab" id="tab-apps-thumb" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="thumb">Por uso</button>
       </div>
       <div class="return-favs-bar" id="return-favs-bar">
-        <button class="clock-apply-btn" id="return-favs-btn">Listo</button>
+        <button type="button" class="clock-apply-btn" id="return-favs-btn">Listo</button>
       </div>
     </div>
 
@@ -2582,6 +2594,7 @@
       </div>
 
       <div class="search-bottom-stack">
+        <div class="sr-only" id="search-status" role="status" aria-live="polite" aria-atomic="true"></div>
         <div class="search-results" id="search-results"></div>
       </div>
 
@@ -2596,7 +2609,7 @@
           placeholder="Buscar apps, ajustes, archivos..."
           autocomplete="off"
         />
-        <button class="search-clear" id="search-clear" aria-label="Limpiar búsqueda">✕</button>
+        <button type="button" class="search-clear" id="search-clear" aria-label="Limpiar búsqueda">✕</button>
       </div>
     </div>
 
@@ -2613,13 +2626,14 @@
         <div class="clock-stage-meta">
           <div class="clock-stage-name" id="clock-stage-name">Binario</div>
           <div class="clock-stage-count" id="clock-stage-count">10 / 10</div>
+          <div class="sr-only" id="clock-stage-status" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
       </div>
 
       <div class="clock-slider-area">
         <div class="clock-options-bar" id="clock-options-bar"></div>
         <div class="clock-dots" id="clock-dots"></div>
-        <button class="clock-apply-btn" id="clock-apply-btn">Aplicar estilo</button>
+        <button type="button" class="clock-apply-btn" id="clock-apply-btn">Aplicar estilo</button>
       </div>
     </div>
 
@@ -2631,13 +2645,13 @@
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
         <div class="bs-title" id="bs-title-favs">Favoritas</div>
-        <div class="bs-sub" id="fav-picker-sub">7/7 en inicio</div>
+        <div class="bs-sub" id="fav-picker-sub" role="status" aria-live="polite" aria-atomic="true">7/7 en inicio</div>
       </div>
       <div class="fav-picker-list" id="fav-picker-list"></div>
       <div class="fav-footer-row">
         <span></span>
-        <button class="clock-apply-btn" id="fav-picker-done" style="font-weight: 400;">Listo</button>
-        <button class="fav-plus-btn" id="fav-picker-plus" aria-label="Añadir favoritas desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+        <button type="button" class="clock-apply-btn" id="fav-picker-done" style="font-weight: 400;">Listo</button>
+        <button type="button" class="fav-plus-btn" id="fav-picker-plus" aria-label="Añadir favoritas desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
       </div>
     </div>
 
@@ -2645,8 +2659,8 @@
     <div class="pause-overlay" id="focus-cancel-overlay" role="dialog" aria-modal="true" aria-labelledby="focus-cancel-title">
       <div class="pause-app" id="focus-cancel-title">Modo Enfoque</div>
       <div class="pause-msg">¿Terminar la sesión actual?</div>
-      <button class="pause-enter-btn" id="focus-confirm-no">Seguir enfocado</button>
-      <button class="pause-cancel-btn" id="focus-confirm-yes">Terminar sesión</button>
+      <button type="button" class="pause-enter-btn" id="focus-confirm-no">Seguir enfocado</button>
+      <button type="button" class="pause-cancel-btn" id="focus-confirm-yes">Terminar sesión</button>
     </div>
 
     <!-- Overlay de Pausa Consciente -->
@@ -2654,9 +2668,9 @@
       <div class="pause-app" id="pause-app-name">WhatsApp</div>
       <div class="pause-msg" id="pause-msg" style="margin-bottom: 8px;">Elige tu tiempo en WhatsApp</div>
       <div class="apps-editorial-sub" id="pause-usage-sub" style="margin-bottom: 20px;">Hoy: 28 min</div>
-      <button class="pomodoro-cycle-btn" id="pause-time-cycle" style="font-size: 16px; margin-bottom: 22px; padding: 4px 6px;">5 min ▾</button>
-      <button class="pause-enter-btn" id="pause-enter-btn">Entrar</button>
-      <button class="pause-cancel-btn" id="pause-cancel-btn">Cancelar</button>
+      <button type="button" class="pomodoro-cycle-btn" id="pause-time-cycle" style="font-size: 16px; margin-bottom: 22px; padding: 4px 6px;">5 min ▾</button>
+      <button type="button" class="pause-enter-btn" id="pause-enter-btn">Entrar</button>
+      <button type="button" class="pause-cancel-btn" id="pause-cancel-btn">Cancelar</button>
     </div>
 
     <!-- Bottom Sheet: Apps con Pausa Consciente -->
@@ -2664,13 +2678,13 @@
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
         <div class="bs-title" id="bs-title-pause-apps">Apps con pausa</div>
-        <div class="bs-sub" id="pause-apps-sub">3 activas</div>
+        <div class="bs-sub" id="pause-apps-sub" role="status" aria-live="polite" aria-atomic="true">3 activas</div>
       </div>
       <div class="fav-picker-list" id="pause-apps-list"></div>
       <div class="fav-footer-row">
         <span></span>
-        <button class="clock-apply-btn" id="pause-apps-done" style="font-weight: 400;">Listo</button>
-        <button class="fav-plus-btn" id="pause-apps-plus" aria-label="Añadir apps con pausa desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+        <button type="button" class="clock-apply-btn" id="pause-apps-done" style="font-weight: 400;">Listo</button>
+        <button type="button" class="fav-plus-btn" id="pause-apps-plus" aria-label="Añadir apps con pausa desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
       </div>
     </div>
 
@@ -2682,7 +2696,7 @@
         <div class="bs-sub">Acción al tocar dos veces en Inicio</div>
       </div>
       <div id="dtap-options-list"></div>
-      <button class="clock-apply-btn" id="dtap-done-btn" style="font-weight: 400; margin-top: 10px;">Listo</button>
+      <button type="button" class="clock-apply-btn" id="dtap-done-btn" style="font-weight: 400; margin-top: 10px;">Listo</button>
     </div>
 
     <!-- Configuración de Always on Display -->
@@ -2698,32 +2712,32 @@
 
       <div class="aod-controls-bottom">
         <div class="section-kicker" style="padding-left: 8px; margin-bottom: 2px;">General</div>
-        <button class="setting-row" id="aod-toggle-btn" role="switch" aria-checked="true">
+        <button type="button" class="setting-row" id="aod-toggle-btn" role="switch" aria-checked="true">
           <span class="setting-name">Activar</span>
           <span class="toggle-pill on" id="aod-toggle-val">Sí</span>
         </button>
-        <button class="setting-row" id="aod-schedule-btn">
+        <button type="button" class="setting-row" id="aod-schedule-btn">
           <span class="setting-name">Horario</span>
           <span class="setting-val" id="aod-schedule-val">Siempre ›</span>
         </button>
 
         <div class="section-kicker" style="padding-left: 8px; margin-top: 8px; margin-bottom: 2px;">Reloj</div>
-        <button class="setting-row" id="aod-clock-toggle-btn" role="switch" aria-checked="true">
+        <button type="button" class="setting-row" id="aod-clock-toggle-btn" role="switch" aria-checked="true">
           <span class="setting-name">Mostrar reloj</span>
           <span class="toggle-pill on" id="aod-clock-toggle-val">Sí</span>
         </button>
-        <button class="setting-row" id="aod-style-btn">
+        <button type="button" class="setting-row" id="aod-style-btn">
           <span class="setting-name">Estilo</span>
           <span class="setting-val" id="aod-style-val">Igual al inicio ›</span>
         </button>
 
         <div class="section-kicker" style="padding-left: 8px; margin-top: 8px; margin-bottom: 2px;">Frase</div>
-        <button class="setting-row" id="aod-phrase-row">
+        <button type="button" class="setting-row" id="aod-phrase-row">
           <span class="setting-name">Texto y estilo</span>
           <span class="setting-val" id="aod-phrase-summary">Ninguna ›</span>
         </button>
 
-        <button class="clock-apply-btn" id="aod-done-btn" style="font-weight: 400; margin-top: 8px;">Listo</button>
+        <button type="button" class="clock-apply-btn" id="aod-done-btn" style="font-weight: 400; margin-top: 8px;">Listo</button>
       </div>
     </div>
 
@@ -2734,12 +2748,12 @@
         <div class="bs-title" id="bs-title-aod-schedule">Horario</div>
         <div class="bs-sub">Define cuándo se muestra la pantalla activa</div>
       </div>
-      <button class="setting-row" id="aod-sched-mode-btn">
+      <button type="button" class="setting-row" id="aod-sched-mode-btn">
         <span class="setting-name">Activación</span>
         <span class="setting-val" id="aod-sched-mode-val">Siempre ▾</span>
       </button>
       <div id="aod-schedule-range" style="display: none; flex-direction: column; gap: 2px; padding-top: 4px;">
-        <button class="setting-row" id="aod-from-btn" aria-expanded="true" aria-controls="aod-from-stepper-slot">
+        <button type="button" class="setting-row" id="aod-from-btn" aria-expanded="true" aria-controls="aod-from-stepper-slot">
           <span class="setting-name">Desde</span>
           <span class="setting-val" id="aod-from-val">22:00 ▾</span>
         </button>
@@ -2747,31 +2761,31 @@
           <div id="aod-time-stepper" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 14px; color: var(--text-primary);">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="font-size:20px;">−</button>
+                <button type="button" class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="font-size:20px;">−</button>
                 <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">22</span>
-                <button class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="font-size:20px;">+</button>
+                <button type="button" class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
             </div>
             <span style="color: var(--text-muted); font-size:24px; font-weight:200; padding-bottom: 18px;">:</span>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="font-size:20px;">−</button>
+                <button type="button" class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="font-size:20px;">−</button>
                 <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">00</span>
-                <button class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="font-size:20px;">+</button>
+                <button type="button" class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
             </div>
           </div>
         </div>
         <div style="border-top: 1px solid #14161c; margin: 2px 8px;"></div>
-        <button class="setting-row" id="aod-to-btn" aria-expanded="false" aria-controls="aod-to-stepper-slot">
+        <button type="button" class="setting-row" id="aod-to-btn" aria-expanded="false" aria-controls="aod-to-stepper-slot">
           <span class="setting-name">Hasta</span>
           <span class="setting-val" id="aod-to-val">07:00 ›</span>
         </button>
         <div id="aod-to-stepper-slot"></div>
       </div>
-      <button class="clock-apply-btn" id="aod-stepper-done" style="font-weight: 400; margin-top: 12px;">Listo</button>
+      <button type="button" class="clock-apply-btn" id="aod-stepper-done" style="font-weight: 400; margin-top: 12px;">Listo</button>
     </div>
 
     <!-- Bottom Sheet: Frase AOD -->
@@ -2785,24 +2799,24 @@
         <input type="text" class="task-add-input" id="aod-phrase-input" name="aod-phrase-input" aria-label="Frase para Always on Display" placeholder="Frase (usa *texto*)..." maxlength="80" />
       </div>
       <div id="aod-phrase-tools" style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px;">
-        <button class="setting-row" id="aod-size-btn">
+        <button type="button" class="setting-row" id="aod-size-btn">
           <span class="setting-name">Tamaño</span>
           <span class="setting-val" id="aod-size-val">Mediano ▾</span>
         </button>
-        <button class="setting-row" id="aod-weight-btn">
+        <button type="button" class="setting-row" id="aod-weight-btn">
           <span class="setting-name">Grosor</span>
           <span class="setting-val" id="aod-weight-val">Superfino ▾</span>
         </button>
-        <button class="setting-row" id="aod-italic-btn">
+        <button type="button" class="setting-row" id="aod-italic-btn">
           <span class="setting-name">Estilo</span>
           <span class="setting-val" id="aod-italic-val">Normal ▾</span>
         </button>
-        <button class="setting-row" id="aod-align-btn">
+        <button type="button" class="setting-row" id="aod-align-btn">
           <span class="setting-name">Alineación</span>
           <span class="setting-val" id="aod-align-val">Centro ▾</span>
         </button>
       </div>
-      <button class="clock-apply-btn" id="aod-phrase-confirm-btn" style="font-weight: 400;">Listo</button>
+      <button type="button" class="clock-apply-btn" id="aod-phrase-confirm-btn" style="font-weight: 400;">Listo</button>
     </div>
 
     <!-- Bottom Sheet: Estilo de reloj en AOD -->
@@ -2813,7 +2827,7 @@
         <div class="bs-sub">Elige el reloj para la pantalla activa</div>
       </div>
       <div class="fav-picker-list" id="aod-style-list"></div>
-      <button class="clock-apply-btn" id="aod-style-done" style="font-weight: 400; margin-top: 8px;">Listo</button>
+      <button type="button" class="clock-apply-btn" id="aod-style-done" style="font-weight: 400; margin-top: 8px;">Listo</button>
     </div>
 
     <!-- Pantalla apagada / AOD simulado (doble toque) -->
@@ -2827,7 +2841,7 @@
     <div class="mock-app-screen" id="mock-app-screen" role="dialog" aria-modal="true" aria-labelledby="mock-app-title">
       <div class="mock-app-title" id="mock-app-title">Teléfono</div>
       <div class="mock-app-sub">Aplicación abierta.</div>
-      <button class="back-home-btn" id="back-home-btn">Volver al inicio</button>
+      <button type="button" class="back-home-btn" id="back-home-btn">Volver al inicio</button>
     </div>
   </div>
 
@@ -3303,6 +3317,8 @@
       }
 
       if (!q) {
+        const searchStatusEl = document.getElementById("search-status");
+        if (searchStatusEl && searchStatusEl.textContent !== "") searchStatusEl.textContent = "";
         // Sin texto: muestra solo accesos frecuentes discretos
         const group = document.createElement("div");
         group.className = "result-group";
@@ -3385,8 +3401,10 @@
       );
 
       searchResults.innerHTML = "";
+      const searchStatusEl = document.getElementById("search-status");
       if (quickActions.length === 0 && matches.length === 0) {
         searchResults.innerHTML = '<div class="search-empty">Sin coincidencias en el dispositivo</div>';
+        if (searchStatusEl && q) searchStatusEl.textContent = "Sin coincidencias en el dispositivo";
         return;
       }
 
@@ -3424,6 +3442,13 @@
 
       searchResults.appendChild(inner);
       searchResults.scrollTop = 0;
+      if (searchStatusEl) {
+        const totalFound = quickActions.length + matches.length;
+        const msg = q
+          ? `${totalFound} ${totalFound === 1 ? "resultado" : "resultados"}`
+          : "";
+        if (searchStatusEl.textContent !== msg) searchStatusEl.textContent = msg;
+      }
 
       if (autoOpenSingleSearch && q.length >= 2 && !/^[\d\s+\-*/().]+$/.test(rawTrim) && quickActions.length === 0 && matches.length === 1 && matches[0].type !== "Acciones") {
         const single = matches[0];
@@ -4236,6 +4261,11 @@
       const key = clockKeys[idx];
       clockStageName.textContent = clockLabels[key];
       clockStageCount.textContent = `${idx + 1} / ${clockKeys.length}`;
+      const clockStageStatus = document.getElementById("clock-stage-status");
+      if (clockStageStatus) {
+        const msg = `${clockLabels[key]}, ${idx + 1} de ${clockKeys.length}`;
+        if (clockStageStatus.textContent !== msg) clockStageStatus.textContent = msg;
+      }
       applyClockConfigToDOM();
       syncClockStageLive();
       renderClockOptions(key);
@@ -4767,8 +4797,9 @@
         aodSchedRange.style.display = aodScheduleMode === "scheduled" ? "flex" : "none";
       }
       if (aodSchedBtn) {
+        aodSchedBtn.disabled = !aodEnabled;
         aodSchedBtn.style.opacity = aodEnabled ? "1" : "0.4";
-        aodSchedBtn.style.pointerEvents = aodEnabled ? "auto" : "none";
+        aodSchedBtn.style.cursor = aodEnabled ? "pointer" : "default";
       }
       const phraseSummary = document.getElementById("aod-phrase-summary");
       if (phraseSummary) {
@@ -4782,8 +4813,9 @@
       const aodClockToggleBtn = document.getElementById("aod-clock-toggle-btn");
       if (aodClockToggleBtn) aodClockToggleBtn.setAttribute("aria-checked", String(aodShowClock));
       if (aodStyleBtn) {
+        aodStyleBtn.disabled = !aodShowClock;
         aodStyleBtn.style.opacity = aodShowClock ? "1" : "0.4";
-        aodStyleBtn.style.pointerEvents = aodShowClock ? "auto" : "none";
+        aodStyleBtn.style.cursor = aodShowClock ? "pointer" : "default";
       }
       aodStyleVal.textContent = aodClockStyle === "same"
         ? "Igual al inicio ›"
