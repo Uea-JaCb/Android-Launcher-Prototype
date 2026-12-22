@@ -2943,13 +2943,22 @@
     const categoryOrder = ["Apps", "Ajustes", "Archivos", "Contactos", "Acciones"];
     let firstMatchItem = null;
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function highlightMatch(text, query) {
-      if (!query) return text;
+      if (!query) return escapeHtml(text);
       const idx = text.toLowerCase().indexOf(query.toLowerCase());
-      if (idx === -1) return text;
-      const before = text.slice(0, idx);
-      const match = text.slice(idx, idx + query.length);
-      const after = text.slice(idx + query.length);
+      if (idx === -1) return escapeHtml(text);
+      const before = escapeHtml(text.slice(0, idx));
+      const match = escapeHtml(text.slice(idx, idx + query.length));
+      const after = escapeHtml(text.slice(idx + query.length));
       return `${before}<mark>${match}</mark>${after}`;
     }
 
@@ -2974,14 +2983,15 @@
 
     function formatAppLabel(name, highlightMode = false) {
       const displayName = (!highlightMode && appAliases[name]) ? appAliases[name] : name;
+      const safeName = escapeHtml(displayName);
       const isHighlighted = highlightMode === "pause"
         ? consciousPauseApps.has(name)
         : (highlightMode && favoriteApps.includes(name));
       const hasNotif = Boolean(appNotifications[name]);
       const cls = isHighlighted ? `fav-app-highlight${hasNotif ? " has-notif" : ""}` : "";
       const badge = hasNotif ? `<span class="notif-badge" role="img" aria-label="Tiene notificaciones pendientes"></span>` : "";
-      if (!cls && !badge) return displayName;
-      return `<span class="app-name-wrap ${cls}">${displayName}${badge}</span>`;
+      if (!cls && !badge) return safeName;
+      return `<span class="app-name-wrap ${cls}">${safeName}${badge}</span>`;
     }
     let focusModeEnabled = false;
     let focusDurationMins = 25;
@@ -2990,6 +3000,37 @@
     let focusSecondsLeft = 25 * 60;
     let focusPaused = false;
     let focusCompleted = false;
+    let focusEndAtMs = null;
+
+    function startFocusCountdown(seconds) {
+      focusSecondsLeft = Math.max(0, seconds);
+      focusCompleted = false;
+      focusPaused = false;
+      focusEndAtMs = Date.now() + focusSecondsLeft * 1000;
+    }
+
+    function syncFocusTimerFromClock() {
+      if (!focusModeEnabled || focusPaused || focusCompleted || focusEndAtMs === null) return;
+      const remaining = Math.max(0, Math.ceil((focusEndAtMs - Date.now()) / 1000));
+      focusSecondsLeft = remaining;
+      if (remaining === 0) {
+        focusCompleted = true;
+        focusPaused = true;
+        focusEndAtMs = null;
+        renderMenu();
+      }
+      const total = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+      const timerEl = document.getElementById("focus-home-timer");
+      const fillEl = document.getElementById("focus-home-fill");
+      const fm = String(Math.floor(focusSecondsLeft / 60)).padStart(2, "0");
+      const fs = String(focusSecondsLeft % 60).padStart(2, "0");
+      if (timerEl) timerEl.textContent = `${fm}:${fs}`;
+      if (fillEl) fillEl.style.width = `${Math.max(0, (focusSecondsLeft / total) * 100)}%`;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncFocusTimerFromClock();
+    });
 
     function updateHeaderVisibility() {
       Object.entries(headers).forEach(([k, el]) => {
@@ -3007,6 +3048,7 @@
       focusModeEnabled = false;
       focusPaused = false;
       focusCompleted = false;
+      focusEndAtMs = null;
       focusPhase = "work";
       focusSecondsLeft = focusDurationMins * 60;
       setFocusVal.textContent = "No";
@@ -3185,15 +3227,14 @@
         controls.className = "pomodoro-controls";
 
         const pauseBtn = document.createElement("button");
+        pauseBtn.type = "button";
         pauseBtn.className = "pomodoro-ctrl-btn";
         if (focusCompleted) {
           const nextLabel = focusPhase === "work" ? "Iniciar descanso" : "Iniciar enfoque";
           pauseBtn.innerHTML = `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>${nextLabel}</span>`;
           pauseBtn.onclick = () => {
             focusPhase = focusPhase === "work" ? "break" : "work";
-            focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
-            focusCompleted = false;
-            focusPaused = false;
+            startFocusCountdown((focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60);
             renderMenu();
           };
         } else {
@@ -3201,18 +3242,24 @@
             ? `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>Reanudar</span>`
             : `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.2" height="8" rx="0.8"/><rect x="7.3" y="2" width="2.2" height="8" rx="0.8"/></svg><span>Pausar</span>`;
           pauseBtn.onclick = () => {
-            focusPaused = !focusPaused;
+            if (!focusPaused) {
+              syncFocusTimerFromClock();
+              focusPaused = true;
+              focusEndAtMs = null;
+            } else {
+              focusPaused = false;
+              focusEndAtMs = Date.now() + focusSecondsLeft * 1000;
+            }
             renderMenu();
           };
         }
 
         const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
         resetBtn.className = "pomodoro-ctrl-btn";
         resetBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reiniciar</span>`;
         resetBtn.onclick = () => {
-          focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
-          focusCompleted = false;
-          focusPaused = false;
+          startFocusCountdown((focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60);
           renderMenu();
         };
 
@@ -3225,6 +3272,7 @@
         cycleRow.className = "pomodoro-cycle-row";
 
         const workCycleBtn = document.createElement("button");
+        workCycleBtn.type = "button";
         workCycleBtn.className = "pomodoro-cycle-btn";
         workCycleBtn.title = "Toca para cambiar duración de enfoque";
         workCycleBtn.textContent = `${focusDurationMins}m enfoque ▾`;
@@ -3233,9 +3281,7 @@
           const next = workOpts[(workOpts.indexOf(focusDurationMins) + 1) % workOpts.length];
           focusDurationMins = next;
           if (focusPhase === "work") {
-            focusSecondsLeft = next * 60;
-            focusCompleted = false;
-            focusPaused = false;
+            startFocusCountdown(next * 60);
           }
           renderMenu();
         };
@@ -3244,6 +3290,7 @@
         sep.textContent = "·";
 
         const breakCycleBtn = document.createElement("button");
+        breakCycleBtn.type = "button";
         breakCycleBtn.className = "pomodoro-cycle-btn";
         breakCycleBtn.title = "Toca para cambiar duración de pausa";
         breakCycleBtn.textContent = `${focusBreakMins}m pausa ▾`;
@@ -3252,9 +3299,7 @@
           const next = breakOpts[(breakOpts.indexOf(focusBreakMins) + 1) % breakOpts.length];
           focusBreakMins = next;
           if (focusPhase === "break") {
-            focusSecondsLeft = next * 60;
-            focusCompleted = false;
-            focusPaused = false;
+            startFocusCountdown(next * 60);
           }
           renderMenu();
         };
@@ -3272,8 +3317,15 @@
         tasksBox.className = "focus-home-tasks";
         dailyTasks.forEach(t => {
           const btn = document.createElement("button");
+        btn.type = "button";
           btn.className = `task-item ${t.done ? "done" : ""}`;
-          btn.innerHTML = `<span class="task-check">${t.done ? "✓" : ""}</span><span>${t.text}</span>`;
+          const chk = document.createElement("span");
+          chk.className = "task-check";
+          chk.textContent = t.done ? "✓" : "";
+          const txtSpan = document.createElement("span");
+          txtSpan.textContent = t.text;
+          btn.appendChild(chk);
+          btn.appendChild(txtSpan);
           btn.onclick = () => {
             t.done = !t.done;
             renderMenu();
@@ -3313,6 +3365,7 @@
 
       favoriteApps.slice(0, 7).forEach((appName, idx) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "fav-app-btn";
         btn.dataset.favIdx = idx;
         btn.innerHTML = formatAppLabel(appName);
@@ -3401,9 +3454,7 @@
           focusDurationMins = minsVal;
           focusModeEnabled = true;
           focusPhase = "work";
-          focusSecondsLeft = minsVal * 60;
-          focusPaused = false;
-          focusCompleted = false;
+          startFocusCountdown(minsVal * 60);
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
           setFocusBtn.setAttribute("aria-checked", "true");
@@ -3445,8 +3496,19 @@
         qGroup.innerHTML = `<div class="result-group-title"><span>Acción rápida</span></div>`;
         quickActions.forEach(qa => {
           const btn = document.createElement("button");
+        btn.type = "button";
           btn.className = "search-result-item selected";
-          btn.innerHTML = `<div class="result-main"><span class="result-title">${qa.title}</span><span class="result-sub">${qa.sub}</span></div>`;
+          const mainDiv = document.createElement("div");
+          mainDiv.className = "result-main";
+          const tSpan = document.createElement("span");
+          tSpan.className = "result-title";
+          tSpan.textContent = qa.title;
+          const sSpan = document.createElement("span");
+          sSpan.className = "result-sub";
+          sSpan.textContent = qa.sub;
+          mainDiv.appendChild(tSpan);
+          mainDiv.appendChild(sSpan);
+          btn.appendChild(mainDiv);
           btn.onclick = qa.onRun;
           qGroup.appendChild(btn);
         });
@@ -3492,11 +3554,12 @@
 
     function createResultButton(item, query, isFirst = false) {
       const btn = document.createElement("button");
+        btn.type = "button";
       btn.className = `search-result-item ${isFirst ? "selected" : ""}`;
       btn.innerHTML = `
         <div class="result-main">
           <span class="result-title">${highlightMatch(item.title, query)}</span>
-          <span class="result-sub">${item.sub}</span>
+          <span class="result-sub">${escapeHtml(item.sub)}</span>
         </div>
       `;
       btn.onclick = () => {
@@ -3504,9 +3567,7 @@
           focusDurationMins = 25;
           focusModeEnabled = true;
           focusPhase = "work";
-          focusSecondsLeft = 25 * 60;
-          focusPaused = false;
-          focusCompleted = false;
+          startFocusCountdown(25 * 60);
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
           setFocusBtn.setAttribute("aria-checked", "true");
@@ -3806,6 +3867,7 @@
           group.className = `drawer-cat-group ${isOpen ? "open" : ""}`;
 
           const btn = document.createElement("button");
+        btn.type = "button";
           btn.className = "drawer-cat-btn";
           btn.setAttribute("aria-expanded", String(isOpen));
           btn.setAttribute("aria-controls", `cat-panel-${cat.id}`);
@@ -3822,6 +3884,7 @@
           list.setAttribute("aria-label", cat.name);
           cat.apps.forEach(appName => {
             const appBtn = document.createElement("button");
+        appBtn.type = "button";
             appBtn.className = "drawer-cat-app";
             appBtn.innerHTML = formatAppLabel(appName, pickerMode === "pause" ? "pause" : true);
             bindAppLongPress(appBtn, appName, () => openItem(appName, `${cat.name} • Aplicación`));
@@ -3861,6 +3924,7 @@
           grp.innerHTML = `<div class="az-letter">${letter}</div>`;
           items.forEach(item => {
             const btn = document.createElement("button");
+        btn.type = "button";
             btn.className = "az-item";
             btn.innerHTML = `<span>${formatAppLabel(item.name, pickerMode === "pause" ? "pause" : true)}</span><span class="az-cat">${item.cat}</span>`;
             bindAppLongPress(btn, item.name, () => openItem(item.name, `${item.cat} • Aplicación`));
@@ -3873,6 +3937,7 @@
         indexBar.className = "az-thumb-index";
         letters.forEach(letter => {
           const lBtn = document.createElement("button");
+        lBtn.type = "button";
           lBtn.className = `az-index-btn ${activeAzLetter === letter ? "active" : ""}`;
           lBtn.textContent = letter;
           lBtn.setAttribute("aria-pressed", String(activeAzLetter === letter));
@@ -3917,6 +3982,7 @@
 
         byUsage.forEach(item => {
           const btn = document.createElement("button");
+        btn.type = "button";
           btn.className = `thumb-reach-btn ${item.top ? "top" : ""}`;
           btn.innerHTML = `<span class="thumb-reach-cat">${item.cat}</span><span>${formatAppLabel(item.name, pickerMode === "pause" ? "pause" : true)}</span>`;
           bindAppLongPress(btn, item.name, () => openItem(item.name, `${item.cat} • Acceso frecuente`));
@@ -4031,9 +4097,16 @@
         row.className = "task-row";
 
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = `task-item ${t.done ? "done" : ""}`;
         btn.setAttribute("aria-pressed", String(t.done));
-        btn.innerHTML = `<span class="task-check">${t.done ? "✓" : ""}</span><span>${t.text}</span>`;
+        const chk = document.createElement("span");
+        chk.className = "task-check";
+        chk.textContent = t.done ? "✓" : "";
+        const txtSpan = document.createElement("span");
+        txtSpan.textContent = t.text;
+        btn.appendChild(chk);
+        btn.appendChild(txtSpan);
         btn.onclick = () => {
           t.done = !t.done;
           renderTasks();
@@ -4041,6 +4114,7 @@
         };
 
         const del = document.createElement("button");
+        del.type = "button";
         del.className = "task-del";
         del.textContent = "×";
         del.setAttribute("aria-label", `Eliminar actividad: ${t.text}`);
@@ -4239,6 +4313,7 @@
 
       if (cfg.has12h) {
         const fmtBtn = document.createElement("button");
+        fmtBtn.type = "button";
         fmtBtn.className = `clock-opt-pill ${use24h ? "active" : ""}`;
         fmtBtn.setAttribute("aria-pressed", String(use24h));
         fmtBtn.textContent = use24h ? "24h" : "12h";
@@ -4252,6 +4327,7 @@
 
       if (cfg.hasSeconds) {
         const secBtn = document.createElement("button");
+        secBtn.type = "button";
         secBtn.className = `clock-opt-pill ${cfg.showSeconds ? "active" : ""}`;
         secBtn.setAttribute("aria-pressed", String(cfg.showSeconds));
         secBtn.textContent = "Segundos";
@@ -4266,6 +4342,7 @@
 
       if (cfg.hasBold) {
         const boldBtn = document.createElement("button");
+        boldBtn.type = "button";
         boldBtn.className = "clock-opt-pill active";
         boldBtn.textContent = `Negrita: ${boldLabels[cfg.boldPart]}`;
         boldBtn.onclick = () => {
@@ -4279,6 +4356,7 @@
       }
 
       const batBtn = document.createElement("button");
+        batBtn.type = "button";
       batBtn.className = `clock-opt-pill ${showBattery ? "active" : ""}`;
       batBtn.setAttribute("aria-pressed", String(showBattery));
       batBtn.textContent = "Batería";
@@ -4357,9 +4435,7 @@
       }
       focusModeEnabled = true;
       focusPhase = "work";
-      focusSecondsLeft = focusDurationMins * 60;
-      focusPaused = false;
-      focusCompleted = false;
+      startFocusCountdown(focusDurationMins * 60);
       closeControlDrawer();
       setFocusVal.textContent = "Sí";
       setFocusVal.classList.add("on");
@@ -4506,6 +4582,7 @@
       }
 
       const clearAllBtn = document.createElement("button");
+        clearAllBtn.type = "button";
       clearAllBtn.className = "fav-clear-top";
       clearAllBtn.textContent = "Quitar todas";
       clearAllBtn.onclick = () => {
@@ -4521,7 +4598,17 @@
         row.className = "fav-picker-row";
         row.dataset.favIdx = idx;
         const shownName = appAliases[appName] ? `${appAliases[appName]} (${appName})` : appName;
-        row.innerHTML = `<span class="fav-picker-left"><span class="fav-drag-grip">⋮⋮</span><span class="fav-picker-name">${shownName}</span></span>`;
+        const leftSpan = document.createElement("span");
+        leftSpan.className = "fav-picker-left";
+        const gripSpan = document.createElement("span");
+        gripSpan.className = "fav-drag-grip";
+        gripSpan.textContent = "⋮⋮";
+        const nameSpanEl = document.createElement("span");
+        nameSpanEl.className = "fav-picker-name";
+        nameSpanEl.textContent = shownName;
+        leftSpan.appendChild(gripSpan);
+        leftSpan.appendChild(nameSpanEl);
+        row.appendChild(leftSpan);
 
         attachLiveReorder({
           container: favPickerList,
@@ -4543,6 +4630,7 @@
         actionsWrap.style.gap = "6px";
 
         const editBtn = document.createElement("button");
+        editBtn.type = "button";
         editBtn.className = "fav-x-btn";
         editBtn.style.fontSize = "14px";
         editBtn.style.minWidth = "48px";
@@ -4567,7 +4655,9 @@
           inp.maxLength = 18;
           inp.placeholder = appName;
           inp.value = appAliases[appName] || "";
+          let cancelled = false;
           const commitAlias = () => {
+            if (cancelled) return;
             const val = inp.value.trim();
             if (val && val !== appName) appAliases[appName] = val;
             else delete appAliases[appName];
@@ -4575,8 +4665,20 @@
             renderFavPicker();
           };
           inp.addEventListener("keydown", ev => {
-            if (ev.key === "Enter") commitAlias();
-            if (ev.key === "Escape") renderFavPicker();
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              commitAlias();
+            }
+            if (ev.key === "Escape") {
+              ev.preventDefault();
+              ev.stopPropagation();
+              cancelled = true;
+              renderFavPicker();
+              requestAnimationFrame(() => {
+                const restoreBtn = favPickerList.querySelectorAll(".fav-picker-row")[idx]?.querySelector(".fav-x-btn");
+                if (restoreBtn) restoreBtn.focus({ preventScroll: true });
+              });
+            }
           });
           inp.addEventListener("blur", commitAlias);
           nameSpan.replaceWith(inp);
@@ -4584,6 +4686,7 @@
         };
 
         const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
         rmBtn.className = "fav-x-btn";
         rmBtn.style.minWidth = "48px";
         rmBtn.style.minHeight = "48px";
@@ -4644,6 +4747,7 @@
         return;
       }
       const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
       clearBtn.className = "fav-clear-top";
       clearBtn.textContent = "Quitar todas";
       clearBtn.onclick = () => {
@@ -4655,8 +4759,12 @@
       Array.from(consciousPauseApps).forEach(appName => {
         const row = document.createElement("div");
         row.className = "fav-picker-row";
-        row.innerHTML = `<span class="fav-picker-name">${appName}</span>`;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "fav-picker-name";
+        nameSpan.textContent = appName;
+        row.appendChild(nameSpan);
         const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
         rmBtn.className = "fav-x-btn";
         rmBtn.textContent = "×";
         rmBtn.setAttribute("aria-label", `Quitar pausa de ${appName}`);
@@ -4712,6 +4820,7 @@
       dtapOptionsList.innerHTML = "";
       dtapModes.forEach((m, idx) => {
         const row = document.createElement("button");
+        row.type = "button";
         row.className = "setting-row";
         const selected = idx === dtapIdx;
         const labelTxt = m.id === "app" ? `Abrir ${dtapAppChoices[dtapAppIdx]}` : m.label;
@@ -4730,6 +4839,7 @@
 
         if (m.id === "app" && selected) {
           const appRow = document.createElement("button");
+        appRow.type = "button";
           appRow.className = "setting-row";
           appRow.style.paddingLeft = "18px";
           appRow.innerHTML = `
@@ -5106,6 +5216,7 @@
       const choices = ["same", ...clockKeys];
       choices.forEach(choice => {
         const row = document.createElement("button");
+        row.type = "button";
         row.className = "setting-row";
         const active = aodClockStyle === choice;
         row.setAttribute("aria-pressed", String(active));
@@ -5513,23 +5624,7 @@
       const ss = String(secs).padStart(2, "0");
       const fullTime = `${hh}:${mm}`;
 
-      if (focusModeEnabled && !focusPaused && !focusCompleted) {
-        if (focusSecondsLeft > 0) {
-          focusSecondsLeft--;
-        }
-        if (focusSecondsLeft === 0) {
-          focusCompleted = true;
-          focusPaused = true;
-          renderMenu();
-        }
-        const total = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
-        const timerEl = document.getElementById("focus-home-timer");
-        const fillEl = document.getElementById("focus-home-fill");
-        const fm = String(Math.floor(focusSecondsLeft / 60)).padStart(2, "0");
-        const fs = String(focusSecondsLeft % 60).padStart(2, "0");
-        if (timerEl) timerEl.textContent = `${fm}:${fs}`;
-        if (fillEl) fillEl.style.width = `${Math.max(0, (focusSecondsLeft / total) * 100)}%`;
-      }
+      syncFocusTimerFromClock();
 
       const days = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
       const months = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
