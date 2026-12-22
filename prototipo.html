@@ -14,6 +14,22 @@
       --text-secondary: #989da6;
       --text-muted: #828894;
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      /* Escala tipográfica funcional (raíz 16px = 100%) */
+      --fs-micro: 0.625rem;      /* 10px */
+      --fs-caption: 0.6875rem;   /* 11px */
+      --fs-small: 0.75rem;       /* 12px */
+      --fs-label: 0.8125rem;     /* 13px */
+      --fs-control: 0.875rem;    /* 14px */
+      --fs-body: 0.9375rem;      /* 15px */
+      --fs-body-lg: 1rem;        /* 16px */
+      --fs-emphasis: 1.0625rem;  /* 17px */
+      --fs-item-lg: 1.125rem;    /* 18px */
+      --fs-subtitle: 1.25rem;    /* 20px */
+      --fs-heading-sm: 1.375rem; /* 22px */
+      --fs-heading: 1.5rem;      /* 24px */
+      --fs-heading-lg: 1.75rem;  /* 28px */
+      --fs-title-sm: 1.875rem;   /* 30px */
+      --fs-title: 2.25rem;       /* 36px */
     }
 
     * {
@@ -84,7 +100,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: var(--fs-label);
       font-weight: 600;
       color: var(--text-primary);
       z-index: 10;
@@ -94,7 +110,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
+      font-size: var(--fs-caption);
     }
 
     .signal-bars {
@@ -163,14 +179,14 @@
     }
     .header-editorial .meta-ed {
       text-align: right;
-      font-size: 12px;
+      font-size: var(--fs-small);
       line-height: 1.45;
       color: var(--text-secondary);
       padding-bottom: 4px;
     }
     .header-editorial .meta-ed small {
       display: block;
-      font-size: 11px;
+      font-size: var(--fs-caption);
       color: var(--text-muted);
     }
     .day-progress-track {
@@ -215,7 +231,7 @@
       color: #8c919b;
     }
     .meta-stacked {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
@@ -224,7 +240,7 @@
     .meta-stacked .bat {
       display: block;
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: var(--fs-caption);
     }
     .divider {
       width: 36px;
@@ -258,7 +274,7 @@
     }
     .meta-focus {
       margin-top: 10px;
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
@@ -303,14 +319,14 @@
       gap: 4px;
     }
     .meta-blocks-right .date-txt {
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-secondary);
     }
     .meta-blocks-right .bat-txt {
-      font-size: 12px;
+      font-size: var(--fs-small);
       color: var(--text-muted);
     }
     .day-segments {
@@ -347,7 +363,7 @@
       background: #484d59;
     }
     .day-seg-name {
-      font-size: 10px;
+      font-size: var(--fs-micro);
       color: var(--text-muted);
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -388,7 +404,7 @@
       z-index: 2;
     }
     .meta-overlap {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.06em;
       color: var(--text-secondary);
     }
@@ -412,7 +428,7 @@
       overflow: visible;
     }
     .meta-analog {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
@@ -424,7 +440,7 @@
       text-align: center;
     }
     .meta-dotmatrix {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
@@ -504,7 +520,7 @@
       margin-top: 0;
     }
     .meta-binary {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-secondary);
@@ -538,7 +554,7 @@
     }
     .apps-editorial-title {
       font-family: "Inter", var(--font-sans);
-      font-size: 36px;
+      font-size: var(--fs-title);
       font-weight: 200;
       letter-spacing: -1.5px;
       line-height: 1;
@@ -547,7 +563,7 @@
     .apps-editorial-sub {
       margin-top: 6px;
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       color: var(--text-secondary);
     }
@@ -556,7 +572,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       cursor: pointer;
       padding: 4px 0;
@@ -579,7 +595,7 @@
       border-bottom: 1.5px solid transparent;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 400;
       min-height: 44px;
       padding: 6px 10px;
@@ -607,7 +623,7 @@
     }
     .apps-feedback-badge {
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       padding: 2px 0;
       background: none;
@@ -660,7 +676,7 @@
       border: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 18px;
+      font-size: var(--fs-item-lg);
       font-weight: 300;
       display: flex;
       align-items: center;
@@ -675,7 +691,7 @@
       background: rgba(255, 255, 255, 0.045);
     }
     .drawer-cat-chevron {
-      font-size: 16px;
+      font-size: var(--fs-body-lg);
       line-height: 1;
       color: var(--text-muted);
       transition: transform 0.2s ease;
@@ -700,7 +716,7 @@
       border: none;
       color: #a9afb9;
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       cursor: pointer;
       min-height: 40px;
@@ -735,7 +751,7 @@
     }
     .az-letter {
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 400;
       color: var(--text-muted);
       margin-bottom: 4px;
@@ -747,7 +763,7 @@
       border: none;
       color: #d4d7dd;
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       text-align: left;
       min-height: 42px;
@@ -764,7 +780,7 @@
       color: #ffffff;
     }
     .az-cat {
-      font-size: 11px;
+      font-size: var(--fs-caption);
       color: var(--text-muted);
     }
     .az-thumb-index {
@@ -784,7 +800,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 400;
       min-width: 48px;
       min-height: 48px;
@@ -812,7 +828,7 @@
     }
     .thumb-reach-note {
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       color: var(--text-muted);
       margin-bottom: 4px;
@@ -824,7 +840,7 @@
       border: none;
       color: #d4d7dd;
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       cursor: pointer;
       min-height: 42px;
@@ -841,11 +857,11 @@
       color: #ffffff;
     }
     .thumb-reach-btn.top {
-      font-size: 17px;
+      font-size: var(--fs-emphasis);
       color: #ffffff;
     }
     .thumb-reach-cat {
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       color: var(--text-muted);
     }
@@ -947,13 +963,13 @@
     }
     .pulse-val {
       font-family: "Inter", var(--font-sans);
-      font-size: 20px;
+      font-size: var(--fs-subtitle);
       font-weight: 200;
       color: var(--text-primary);
     }
     .pulse-lbl {
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       color: var(--text-muted);
     }
@@ -968,7 +984,7 @@
     }
     .section-kicker {
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -1006,7 +1022,7 @@
       gap: 10px;
       color: #d4d7dd;
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       line-height: 1.35;
       cursor: pointer;
@@ -1022,7 +1038,7 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 16px;
+      font-size: var(--fs-body-lg);
       cursor: pointer;
       min-width: 48px;
       min-height: 48px;
@@ -1049,7 +1065,7 @@
       border: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       user-select: text;
       min-height: 40px;
@@ -1061,7 +1077,7 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 18px;
+      font-size: var(--fs-item-lg);
       font-weight: 200;
       cursor: pointer;
       padding: 0 4px;
@@ -1079,7 +1095,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: var(--fs-micro);
       color: #000;
     }
     .task-item.done {
@@ -1126,12 +1142,12 @@
       background: rgba(255, 255, 255, 0.045);
     }
     .setting-name {
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       color: var(--text-primary);
     }
     .setting-val {
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       color: var(--text-secondary);
     }
@@ -1153,7 +1169,7 @@
       display: flex;
     }
     .pause-app {
-      font-size: 11px;
+      font-size: var(--fs-caption);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -1161,7 +1177,7 @@
     }
     .pause-msg {
       font-family: "Inter", var(--font-sans);
-      font-size: 20px;
+      font-size: var(--fs-subtitle);
       font-weight: 300;
       line-height: 1.4;
       color: var(--text-primary);
@@ -1174,7 +1190,7 @@
       padding: 8px 18px;
       border-radius: 10px;
       font-family: "Inter", var(--font-sans);
-      font-size: 14px;
+      font-size: var(--fs-control);
       font-weight: 400;
       cursor: pointer;
       margin-bottom: 6px;
@@ -1189,7 +1205,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 13px;
+      font-size: var(--fs-label);
       font-weight: 300;
       cursor: pointer;
       padding: 8px 14px;
@@ -1227,7 +1243,7 @@
       border: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 18px;
+      font-size: var(--fs-item-lg);
       font-weight: 300;
       letter-spacing: 0.01em;
       text-align: center;
@@ -1264,7 +1280,7 @@
       z-index: 15;
     }
     .swipe-hint {
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: 0.02em;
       color: var(--text-muted);
       transition: color 0.2s ease;
@@ -1312,7 +1328,7 @@
     }
     .search-editorial-title {
       font-family: "Inter", var(--font-sans);
-      font-size: 36px;
+      font-size: var(--fs-title);
       font-weight: 200;
       letter-spacing: -1.5px;
       line-height: 1;
@@ -1322,7 +1338,7 @@
     .search-editorial-sub {
       margin-top: 6px;
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       letter-spacing: 0.01em;
       color: var(--text-secondary);
@@ -1376,7 +1392,7 @@
       gap: 4px;
     }
     .result-group-title {
-      font-size: 11px;
+      font-size: var(--fs-caption);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -1390,7 +1406,7 @@
       border: none;
       color: #d4d7dd;
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       text-align: left;
       min-height: 44px;
@@ -1425,7 +1441,7 @@
       font-weight: 500;
     }
     .result-sub {
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       color: var(--text-muted);
     }
@@ -1433,7 +1449,7 @@
     .search-empty {
       text-align: center;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: var(--fs-label);
       padding: 16px 0;
     }
 
@@ -1454,7 +1470,7 @@
     }
     .search-icon {
       color: var(--text-muted);
-      font-size: 15px;
+      font-size: var(--fs-body);
     }
     .search-input {
       flex: 1;
@@ -1462,7 +1478,7 @@
       border: none;
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 16px;
+      font-size: var(--fs-body-lg);
       font-weight: 300;
       min-height: 40px;
       user-select: text;
@@ -1474,7 +1490,7 @@
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 15px;
+      font-size: var(--fs-body);
       cursor: pointer;
       min-width: 48px;
       min-height: 48px;
@@ -1503,12 +1519,12 @@
       display: flex;
     }
     .mock-app-title {
-      font-size: 24px;
+      font-size: var(--fs-heading);
       font-weight: 300;
       margin-bottom: 8px;
     }
     .mock-app-sub {
-      font-size: 13px;
+      font-size: var(--fs-label);
       color: var(--text-secondary);
       margin-bottom: 28px;
     }
@@ -1518,13 +1534,13 @@
       color: var(--text-primary);
       padding: 10px 20px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: var(--fs-label);
       cursor: pointer;
     }
 
     /* Toggles y acciones como enlaces limpios (sin cajas) */
     .toggle-pill {
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       padding: 2px 0;
       border: none;
@@ -1557,7 +1573,7 @@
     }
     .pomodoro-phase-lbl {
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -1598,7 +1614,7 @@
       border: none;
       color: var(--text-secondary);
       font-family: "Inter", var(--font-sans);
-      font-size: 13px;
+      font-size: var(--fs-label);
       font-weight: 400;
       display: inline-flex;
       align-items: center;
@@ -1620,7 +1636,7 @@
       align-items: center;
       gap: 6px;
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       color: var(--text-muted);
       margin-top: 4px;
@@ -1631,7 +1647,7 @@
       border-bottom: 1px dotted #454a56;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       cursor: pointer;
       min-height: 36px;
@@ -1674,7 +1690,7 @@
       border: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 14px;
+      font-size: var(--fs-control);
       font-weight: 200;
       text-align: left;
       user-select: text;
@@ -1717,7 +1733,7 @@
       align-items: center;
       gap: 8px;
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       color: var(--text-muted);
       animation: none;
@@ -1728,7 +1744,7 @@
       border-bottom: 1px dotted #484d59;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       padding: 1px 0;
       cursor: pointer;
@@ -1759,7 +1775,7 @@
       color: var(--text-primary);
       padding: 6px 8px;
       font-family: "Inter", var(--font-sans);
-      font-size: 13px;
+      font-size: var(--fs-label);
       font-weight: 300;
       cursor: pointer;
       transition: color 0.15s ease, border-color 0.15s ease;
@@ -1812,7 +1828,7 @@
     }
     .fav-drag-grip {
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: var(--fs-small);
       letter-spacing: -1px;
       opacity: 0.65;
     }
@@ -1827,7 +1843,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       padding: 0 0 8px 0;
       cursor: pointer;
@@ -1843,7 +1859,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 16px;
+      font-size: var(--fs-body-lg);
       font-weight: 300;
       min-width: 48px;
       min-height: 48px;
@@ -1863,7 +1879,7 @@
       border: none;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       padding: 8px 0;
       cursor: pointer;
@@ -1878,7 +1894,7 @@
       border: none;
       color: var(--text-secondary);
       font-family: "Inter", var(--font-sans);
-      font-size: 22px;
+      font-size: var(--fs-heading-sm);
       font-weight: 300;
       min-width: 48px;
       min-height: 48px;
@@ -1894,7 +1910,7 @@
       color: var(--text-primary);
     }
     .fav-picker-name {
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 300;
       color: var(--text-primary);
     }
@@ -1941,7 +1957,7 @@
     }
     .aod-phrase-text {
       font-family: "Inter", var(--font-sans);
-      font-size: 16px;
+      font-size: var(--fs-body-lg);
       font-weight: 200;
       line-height: 1.5;
       color: var(--text-secondary);
@@ -2000,14 +2016,14 @@
       border-bottom: 1px solid #252832;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 13px;
+      font-size: var(--fs-label);
       font-weight: 300;
       padding: 2px 4px;
       color-scheme: dark;
       font-variant-numeric: tabular-nums;
     }
     .screen-off-hint {
-      font-size: 12px;
+      font-size: var(--fs-small);
       color: var(--text-muted);
       letter-spacing: 0.02em;
     }
@@ -2081,7 +2097,7 @@
     }
     .bs-title {
       font-family: "Inter", var(--font-sans);
-      font-size: 22px;
+      font-size: var(--fs-heading-sm);
       font-weight: 200;
       letter-spacing: -0.5px;
       color: var(--text-primary);
@@ -2089,7 +2105,7 @@
     .bs-sub {
       margin-top: 3px;
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       color: var(--text-muted);
     }
@@ -2140,14 +2156,14 @@
     }
     .clock-stage-name {
       font-family: "Inter", var(--font-sans);
-      font-size: 24px;
+      font-size: var(--fs-heading);
       font-weight: 200;
       color: var(--text-primary);
       letter-spacing: -0.5px;
     }
     .clock-stage-count {
       margin-top: 4px;
-      font-size: 11px;
+      font-size: var(--fs-caption);
       font-weight: 300;
       letter-spacing: 0.14em;
       color: var(--text-muted);
@@ -2170,7 +2186,7 @@
       border-bottom: 1px solid transparent;
       color: var(--text-muted);
       font-family: "Inter", var(--font-sans);
-      font-size: 12px;
+      font-size: var(--fs-small);
       font-weight: 300;
       padding: 4px 6px;
       cursor: pointer;
@@ -2223,7 +2239,7 @@
       border: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
-      font-size: 15px;
+      font-size: var(--fs-body);
       font-weight: 400;
       min-height: 44px;
       padding: 10px;
@@ -2668,7 +2684,7 @@
       <div class="pause-app" id="pause-app-name">WhatsApp</div>
       <div class="pause-msg" id="pause-msg" style="margin-bottom: 8px;">Elige tu tiempo en WhatsApp</div>
       <div class="apps-editorial-sub" id="pause-usage-sub" style="margin-bottom: 20px;">Hoy: 28 min</div>
-      <button type="button" class="pomodoro-cycle-btn" id="pause-time-cycle" style="font-size: 16px; margin-bottom: 22px; padding: 4px 6px;">5 min ▾</button>
+      <button type="button" class="pomodoro-cycle-btn" id="pause-time-cycle" style="font-size: var(--fs-body-lg); margin-bottom: 22px; padding: 4px 6px;">5 min ▾</button>
       <button type="button" class="pause-enter-btn" id="pause-enter-btn">Entrar</button>
       <button type="button" class="pause-cancel-btn" id="pause-cancel-btn">Cancelar</button>
     </div>
@@ -2702,7 +2718,7 @@
     <!-- Configuración de Always on Display -->
     <div class="clock-picker-drawer" id="aod-picker-drawer" role="region" aria-label="Always on Display">
       <div class="clock-picker-header" title="Toca para cerrar">
-        <div class="apps-editorial-title" style="font-size: 30px;">Always on Display</div>
+        <div class="apps-editorial-title" style="font-size: var(--fs-title-sm);">Always on Display</div>
         <div class="apps-editorial-sub">Pantalla siempre activa</div>
       </div>
 
@@ -2761,20 +2777,20 @@
           <div id="aod-time-stepper" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 14px; color: var(--text-primary);">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button type="button" class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="font-size:20px;">−</button>
-                <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">22</span>
-                <button type="button" class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="font-size:20px;">+</button>
+                <button type="button" class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="font-size:var(--fs-subtitle);">−</button>
+                <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:var(--fs-heading-lg); font-weight:200;">22</span>
+                <button type="button" class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="font-size:var(--fs-subtitle);">+</button>
               </span>
-              <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
+              <span style="font-size: var(--fs-micro); color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
             </div>
-            <span style="color: var(--text-muted); font-size:24px; font-weight:200; padding-bottom: 18px;">:</span>
+            <span style="color: var(--text-muted); font-size:var(--fs-heading); font-weight:200; padding-bottom: 18px;">:</span>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button type="button" class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="font-size:20px;">−</button>
-                <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">00</span>
-                <button type="button" class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="font-size:20px;">+</button>
+                <button type="button" class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="font-size:var(--fs-subtitle);">−</button>
+                <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:var(--fs-heading-lg); font-weight:200;">00</span>
+                <button type="button" class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="font-size:var(--fs-subtitle);">+</button>
               </span>
-              <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
+              <span style="font-size: var(--fs-micro); color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
             </div>
           </div>
         </div>
