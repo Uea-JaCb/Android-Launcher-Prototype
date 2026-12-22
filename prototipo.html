@@ -2963,16 +2963,22 @@
         });
       };
 
-      const onEnd = () => {
+      const onEnd = (cancelled = false) => {
         if (lpTimer) {
           clearTimeout(lpTimer);
           lpTimer = null;
         }
         if (!dragging) return;
         dragging = false;
-        const snapY = (targetIdx - idx) * rowStep;
+        const shouldCommit = !cancelled && targetIdx !== idx;
+        const snapY = cancelled ? 0 : (targetIdx - idx) * rowStep;
         item.style.transition = "transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1)";
         item.style.transform = `translateY(${snapY}px) scale(1)`;
+        if (cancelled) {
+          items.forEach((el, i) => {
+            if (i !== idx) el.style.transform = "translateY(0)";
+          });
+        }
         setTimeout(() => {
           items.forEach(el => {
             el.style.transition = "";
@@ -2981,7 +2987,7 @@
             el.style.zIndex = "";
             el.style.background = "";
           });
-          if (targetIdx !== idx) onCommit(idx, targetIdx);
+          if (shouldCommit) onCommit(idx, targetIdx);
           setTimeout(() => { isReorderingHomeFav = false; }, 30);
         }, 160);
       };
@@ -2992,15 +2998,15 @@
         const mu = () => {
           window.removeEventListener("mousemove", mm);
           window.removeEventListener("mouseup", mu);
-          onEnd();
+          onEnd(false);
         };
         window.addEventListener("mousemove", mm);
         window.addEventListener("mouseup", mu);
       });
       item.addEventListener("touchstart", e => onStart(e.touches[0].clientY, e.target), { passive: true });
       item.addEventListener("touchmove", e => onMove(e.touches[0].clientY), { passive: true });
-      item.addEventListener("touchend", onEnd);
-      item.addEventListener("touchcancel", onEnd);
+      item.addEventListener("touchend", () => onEnd(false));
+      item.addEventListener("touchcancel", () => onEnd(true));
 
       if (onTap) {
         item.onclick = () => {
@@ -3491,13 +3497,22 @@
     }
 
     function bindAppLongPress(el, appName, openFn) {
-      const startLP = () => {
+      let lpStartX = 0;
+      let lpStartY = 0;
+      const startLP = (x, y) => {
         if (cameFromFavPicker) return;
         longPressTriggered = false;
+        lpStartX = x;
+        lpStartY = y;
         longPressTimer = setTimeout(() => {
           longPressTriggered = true;
           toggleFavoriteApp(appName);
         }, 450);
+      };
+      const moveLP = (x, y) => {
+        if (longPressTimer && (Math.abs(x - lpStartX) > 10 || Math.abs(y - lpStartY) > 10)) {
+          cancelLP();
+        }
       };
       const cancelLP = () => {
         if (longPressTimer) {
@@ -3505,12 +3520,17 @@
           longPressTimer = null;
         }
       };
-      el.addEventListener("mousedown", startLP);
-      el.addEventListener("touchstart", startLP, { passive: true });
+      el.addEventListener("mousedown", e => startLP(e.clientX, e.clientY));
+      el.addEventListener("mousemove", e => moveLP(e.clientX, e.clientY));
+      el.addEventListener("touchstart", e => startLP(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      el.addEventListener("touchmove", e => moveLP(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
       el.addEventListener("mouseup", cancelLP);
       el.addEventListener("mouseleave", cancelLP);
       el.addEventListener("touchend", cancelLP);
-      el.addEventListener("touchmove", cancelLP);
+      el.addEventListener("touchcancel", cancelLP);
+      el.addEventListener("contextmenu", e => {
+        if (!cameFromFavPicker && pickerMode !== "pause") e.preventDefault();
+      });
       el.onclick = e => {
         e.stopPropagation();
         if (longPressTriggered) {
@@ -4775,7 +4795,11 @@
     let startY = null;
 
     function handleSwipeEnd(endX, endY) {
-      if (isReorderingHomeFav) return;
+      if (isReorderingHomeFav) {
+        startX = null;
+        startY = null;
+        return;
+      }
       if (startX === null || startY === null) return;
       const dx = startX - endX;
       const dy = startY - endY;
@@ -4838,6 +4862,11 @@
       handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     });
 
+    phone.addEventListener("touchcancel", () => {
+      startX = null;
+      startY = null;
+    });
+
     phone.addEventListener("mousedown", e => {
       if (e.target.closest(swipeIgnoreSelector)) return;
       startX = e.clientX;
@@ -4850,11 +4879,46 @@
 
     window.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        if (document.querySelector(".bottom-sheet.open")) { closeAllSheets(); return; }
-        if (clockPickerDrawer.classList.contains("open")) { closeClockPicker(); return; }
-        if (searchDrawer.classList.contains("open")) closeSearch();
-        if (appsDrawer.classList.contains("open")) closeAppsDrawer();
-        if (controlDrawer.classList.contains("open")) closeControlDrawer();
+        // Prioridad por z-index: cierra únicamente el overlay visualmente superior
+        if (screenOffOverlay.classList.contains("active")) {
+          screenOffOverlay.classList.remove("active");
+          return;
+        }
+        if (document.querySelector(".bottom-sheet.open")) {
+          closeAllSheets();
+          return;
+        }
+        if (mockAppScreen.classList.contains("active")) {
+          mockAppScreen.classList.remove("active");
+          return;
+        }
+        const focusCancelEl = document.getElementById("focus-cancel-overlay");
+        if (focusCancelEl && focusCancelEl.classList.contains("active")) {
+          focusCancelEl.classList.remove("active");
+          return;
+        }
+        const pauseOverlayEl = document.getElementById("pause-overlay");
+        if (pauseOverlayEl && pauseOverlayEl.classList.contains("active")) {
+          pauseOverlayEl.classList.remove("active");
+          pendingPauseItem = null;
+          return;
+        }
+        if (aodPickerDrawer.classList.contains("open")) {
+          aodPickerDrawer.classList.remove("open");
+          return;
+        }
+        if (searchDrawer.classList.contains("open")) {
+          closeSearch();
+          return;
+        }
+        if (appsDrawer.classList.contains("open")) {
+          closeAppsDrawer();
+          return;
+        }
+        if (controlDrawer.classList.contains("open")) {
+          closeControlDrawer();
+          return;
+        }
       }
     });
 
