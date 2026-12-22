@@ -2870,6 +2870,7 @@
     let focusPhase = "work"; // "work" | "break"
     let focusSecondsLeft = 25 * 60;
     let focusPaused = false;
+    let focusCompleted = false;
 
     function updateHeaderVisibility() {
       Object.entries(headers).forEach(([k, el]) => {
@@ -2886,7 +2887,9 @@
     function exitFocusMode() {
       focusModeEnabled = false;
       focusPaused = false;
+      focusCompleted = false;
       focusPhase = "work";
+      focusSecondsLeft = focusDurationMins * 60;
       setFocusVal.textContent = "No";
       setFocusVal.classList.remove("on");
       renderMenu();
@@ -3038,7 +3041,9 @@
         const phaseLbl = document.createElement("div");
         phaseLbl.className = "pomodoro-phase-lbl";
         phaseLbl.id = "pomodoro-phase-lbl";
-        phaseLbl.textContent = focusPhase === "work" ? "Enfoque" : "Descanso";
+        phaseLbl.textContent = focusCompleted
+          ? (focusPhase === "work" ? "Enfoque terminado" : "Descanso terminado")
+          : (focusPhase === "work" ? "Enfoque" : "Descanso");
         topGroup.appendChild(phaseLbl);
 
         const timerEl = document.createElement("div");
@@ -3058,19 +3063,32 @@
 
         const pauseBtn = document.createElement("button");
         pauseBtn.className = "pomodoro-ctrl-btn";
-        pauseBtn.innerHTML = focusPaused
-          ? `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>Reanudar</span>`
-          : `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.2" height="8" rx="0.8"/><rect x="7.3" y="2" width="2.2" height="8" rx="0.8"/></svg><span>Pausar</span>`;
-        pauseBtn.onclick = () => {
-          focusPaused = !focusPaused;
-          renderMenu();
-        };
+        if (focusCompleted) {
+          const nextLabel = focusPhase === "work" ? "Iniciar descanso" : "Iniciar enfoque";
+          pauseBtn.innerHTML = `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>${nextLabel}</span>`;
+          pauseBtn.onclick = () => {
+            focusPhase = focusPhase === "work" ? "break" : "work";
+            focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+            focusCompleted = false;
+            focusPaused = false;
+            renderMenu();
+          };
+        } else {
+          pauseBtn.innerHTML = focusPaused
+            ? `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,1 10,6 3,11"/></svg><span>Reanudar</span>`
+            : `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.2" height="8" rx="0.8"/><rect x="7.3" y="2" width="2.2" height="8" rx="0.8"/></svg><span>Pausar</span>`;
+          pauseBtn.onclick = () => {
+            focusPaused = !focusPaused;
+            renderMenu();
+          };
+        }
 
         const resetBtn = document.createElement("button");
         resetBtn.className = "pomodoro-ctrl-btn";
         resetBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reiniciar</span>`;
         resetBtn.onclick = () => {
           focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+          focusCompleted = false;
           focusPaused = false;
           renderMenu();
         };
@@ -3091,8 +3109,11 @@
           const workOpts = [15, 25, 45, 60];
           const next = workOpts[(workOpts.indexOf(focusDurationMins) + 1) % workOpts.length];
           focusDurationMins = next;
-          if (focusPhase === "work") focusSecondsLeft = next * 60;
-          focusPaused = false;
+          if (focusPhase === "work") {
+            focusSecondsLeft = next * 60;
+            focusCompleted = false;
+            focusPaused = false;
+          }
           renderMenu();
         };
 
@@ -3107,7 +3128,11 @@
           const breakOpts = [5, 10, 15];
           const next = breakOpts[(breakOpts.indexOf(focusBreakMins) + 1) % breakOpts.length];
           focusBreakMins = next;
-          if (focusPhase === "break") focusSecondsLeft = next * 60;
+          if (focusPhase === "break") {
+            focusSecondsLeft = next * 60;
+            focusCompleted = false;
+            focusPaused = false;
+          }
           renderMenu();
         };
 
@@ -3250,6 +3275,7 @@
           focusPhase = "work";
           focusSecondsLeft = minsVal * 60;
           focusPaused = false;
+          focusCompleted = false;
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
           closeSearch();
@@ -3342,6 +3368,7 @@
           focusPhase = "work";
           focusSecondsLeft = 25 * 60;
           focusPaused = false;
+          focusCompleted = false;
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
           closeSearch();
@@ -4080,14 +4107,18 @@
     const setFocusBtn = document.getElementById("set-focus-btn");
     const setFocusVal = document.getElementById("set-focus-val");
     setFocusBtn.onclick = () => {
-      focusModeEnabled = !focusModeEnabled;
       if (focusModeEnabled) {
-        focusSecondsLeft = focusDurationMins * 60;
-        focusPaused = false;
-        closeControlDrawer();
+        exitFocusMode();
+        return;
       }
-      setFocusVal.textContent = focusModeEnabled ? "Sí" : "No";
-      setFocusVal.classList.toggle("on", focusModeEnabled);
+      focusModeEnabled = true;
+      focusPhase = "work";
+      focusSecondsLeft = focusDurationMins * 60;
+      focusPaused = false;
+      focusCompleted = false;
+      closeControlDrawer();
+      setFocusVal.textContent = "Sí";
+      setFocusVal.classList.add("on");
       renderMenu();
     };
 
@@ -5085,12 +5116,13 @@
       const ss = String(secs).padStart(2, "0");
       const fullTime = `${hh}:${mm}`;
 
-      if (focusModeEnabled && !focusPaused) {
+      if (focusModeEnabled && !focusPaused && !focusCompleted) {
         if (focusSecondsLeft > 0) {
           focusSecondsLeft--;
-        } else {
-          focusPhase = focusPhase === "work" ? "break" : "work";
-          focusSecondsLeft = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
+        }
+        if (focusSecondsLeft === 0) {
+          focusCompleted = true;
+          focusPaused = true;
           renderMenu();
         }
         const total = (focusPhase === "work" ? focusDurationMins : focusBreakMins) * 60;
