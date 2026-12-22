@@ -2413,7 +2413,7 @@
     <div class="edge-apps-hint" id="edge-apps-hint" title="Desliza ← o haz clic para ver todas las apps"></div>
 
     <!-- Panel izquierdo: Control y Ajustes (deslizando de izquierda a derecha) -->
-    <div class="control-drawer" id="control-drawer">
+    <div class="control-drawer" id="control-drawer" role="region" aria-label="Control">
       <div class="control-header" title="Toca para cerrar">
         <div class="apps-editorial-title">Control</div>
         <div class="apps-editorial-sub">Uso consciente y ajustes del lanzador</div>
@@ -2439,18 +2439,18 @@
         </div>
         <div class="task-list" id="task-list"></div>
         <div class="task-add-wrap">
-          <input type="text" class="task-add-input" id="task-add-input" placeholder="+ Añadir actividad..." maxlength="48" />
+          <input type="text" class="task-add-input" id="task-add-input" name="task-add-input" aria-label="Añadir actividad" placeholder="+ Añadir actividad..." maxlength="48" />
         </div>
       </div>
 
       <!-- 3. Ajustes del lanzador (junto al pulgar) -->
       <div class="settings-section">
         <div class="section-kicker" style="margin-bottom: 2px;">Bienestar</div>
-        <button class="setting-row" id="set-focus-btn">
+        <button class="setting-row" id="set-focus-btn" role="switch" aria-checked="false">
           <span class="setting-name">Modo Enfoque</span>
           <span class="toggle-pill" id="set-focus-val">No</span>
         </button>
-        <button class="setting-row" id="set-pause-btn">
+        <button class="setting-row" id="set-pause-btn" role="switch" aria-checked="true">
           <span class="setting-name">Pausa consciente</span>
           <span class="toggle-pill on" id="set-pause-val">Sí</span>
         </button>
@@ -2475,7 +2475,7 @@
           <span class="setting-name">Doble toque en inicio</span>
           <span class="setting-val" id="set-dtap-val">Bloquear / AOD ›</span>
         </button>
-        <button class="setting-row" id="set-autoopen-btn">
+        <button class="setting-row" id="set-autoopen-btn" role="switch" aria-checked="false">
           <span class="setting-name">Abrir única coincidencia</span>
           <span class="toggle-pill" id="set-autoopen-val">No</span>
         </button>
@@ -2483,7 +2483,7 @@
     </div>
 
     <!-- Cajón lateral de Todas las Apps (deslizando de derecha a izquierda) -->
-    <div class="apps-drawer" id="apps-drawer">
+    <div class="apps-drawer" id="apps-drawer" role="region" aria-label="Aplicaciones">
       <div class="apps-drawer-header" title="Toca para cerrar">
         <div>
           <div class="apps-editorial-title">Aplicaciones</div>
@@ -2493,16 +2493,16 @@
 
       <div class="fav-picker-spacer"></div>
 
-      <div class="apps-content" id="apps-content"></div>
+      <div class="apps-content" id="apps-content" role="tabpanel" aria-labelledby="tab-apps-categories"></div>
 
       <div class="apps-feedback-slot">
         <span class="apps-feedback-badge" id="apps-feedback-badge"></span>
       </div>
 
-      <div class="apps-view-tabs">
-        <button class="apps-view-tab active" data-view="categories">Categorías</button>
-        <button class="apps-view-tab" data-view="az">Índice A–Z</button>
-        <button class="apps-view-tab" data-view="thumb">Por uso</button>
+      <div class="apps-view-tabs" role="tablist" aria-label="Vistas de aplicaciones">
+        <button class="apps-view-tab active" id="tab-apps-categories" role="tab" aria-selected="true" aria-controls="apps-content" tabindex="0" data-view="categories">Categorías</button>
+        <button class="apps-view-tab" id="tab-apps-az" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="az">Índice A–Z</button>
+        <button class="apps-view-tab" id="tab-apps-thumb" role="tab" aria-selected="false" aria-controls="apps-content" tabindex="-1" data-view="thumb">Por uso</button>
       </div>
       <div class="return-favs-bar" id="return-favs-bar">
         <button class="clock-apply-btn" id="return-favs-btn">Listo</button>
@@ -2510,7 +2510,7 @@
     </div>
 
     <!-- Buscador anclado abajo -->
-    <div class="search-drawer" id="search-drawer">
+    <div class="search-drawer" id="search-drawer" role="region" aria-label="Búsqueda">
       <div class="search-close-area" id="search-close-area" title="Toca para cerrar">
         <div class="search-editorial-title">Búsqueda</div>
         <div class="search-editorial-sub">Encuentra apps, ajustes y archivos al instante</div>
@@ -2526,18 +2526,20 @@
           type="text"
           class="search-input"
           id="search-input"
+          name="search-input"
+          aria-label="Buscar aplicaciones, ajustes y archivos"
           placeholder="Buscar apps, ajustes, archivos..."
           autocomplete="off"
         />
-        <button class="search-clear" id="search-clear">✕</button>
+        <button class="search-clear" id="search-clear" aria-label="Limpiar búsqueda">✕</button>
       </div>
     </div>
 
     <!-- Bottom Sheet: Selector deslizante de estilos de reloj -->
-    <div class="bottom-sheet clock-sheet" id="clock-picker-drawer">
+    <div class="bottom-sheet clock-sheet" id="clock-picker-drawer" role="dialog" aria-modal="true" aria-labelledby="bs-title-clock">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Reloj</div>
+        <div class="bs-title" id="bs-title-clock">Reloj</div>
         <div class="bs-sub">Desliza ← o → para ver cada estilo</div>
       </div>
 
@@ -2560,17 +2562,17 @@
     <div class="bottom-sheet-backdrop" id="bottom-sheet-backdrop"></div>
 
     <!-- Bottom Sheet: Favoritas -->
-    <div class="bottom-sheet" id="fav-picker-drawer">
+    <div class="bottom-sheet" id="fav-picker-drawer" role="dialog" aria-modal="true" aria-labelledby="bs-title-favs">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Favoritas</div>
+        <div class="bs-title" id="bs-title-favs">Favoritas</div>
         <div class="bs-sub" id="fav-picker-sub">7/7 en inicio</div>
       </div>
       <div class="fav-picker-list" id="fav-picker-list"></div>
       <div class="fav-footer-row">
         <span></span>
         <button class="clock-apply-btn" id="fav-picker-done" style="font-weight: 400;">Listo</button>
-        <button class="fav-plus-btn" id="fav-picker-plus" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+        <button class="fav-plus-btn" id="fav-picker-plus" aria-label="Añadir favoritas desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
       </div>
     </div>
 
@@ -2593,25 +2595,25 @@
     </div>
 
     <!-- Bottom Sheet: Apps con Pausa Consciente -->
-    <div class="bottom-sheet" id="pause-apps-drawer">
+    <div class="bottom-sheet" id="pause-apps-drawer" role="dialog" aria-modal="true" aria-labelledby="bs-title-pause-apps">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Apps con pausa</div>
+        <div class="bs-title" id="bs-title-pause-apps">Apps con pausa</div>
         <div class="bs-sub" id="pause-apps-sub">3 activas</div>
       </div>
       <div class="fav-picker-list" id="pause-apps-list"></div>
       <div class="fav-footer-row">
         <span></span>
         <button class="clock-apply-btn" id="pause-apps-done" style="font-weight: 400;">Listo</button>
-        <button class="fav-plus-btn" id="pause-apps-plus" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
+        <button class="fav-plus-btn" id="pause-apps-plus" aria-label="Añadir apps con pausa desde Aplicaciones" title="Elegir en Aplicaciones" style="justify-self: end;">+</button>
       </div>
     </div>
 
     <!-- Bottom Sheet: Doble Toque en Inicio -->
-    <div class="bottom-sheet" id="dtap-drawer">
+    <div class="bottom-sheet" id="dtap-drawer" role="dialog" aria-modal="true" aria-labelledby="bs-title-dtap">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Doble toque</div>
+        <div class="bs-title" id="bs-title-dtap">Doble toque</div>
         <div class="bs-sub">Acción al tocar dos veces en Inicio</div>
       </div>
       <div id="dtap-options-list"></div>
@@ -2619,7 +2621,7 @@
     </div>
 
     <!-- Configuración de Always on Display -->
-    <div class="clock-picker-drawer" id="aod-picker-drawer">
+    <div class="clock-picker-drawer" id="aod-picker-drawer" role="region" aria-label="Always on Display">
       <div class="clock-picker-header" title="Toca para cerrar">
         <div class="apps-editorial-title" style="font-size: 30px;">Always on Display</div>
         <div class="apps-editorial-sub">Pantalla siempre activa</div>
@@ -2631,7 +2633,7 @@
 
       <div class="aod-controls-bottom">
         <div class="section-kicker" style="padding-left: 8px; margin-bottom: 2px;">General</div>
-        <button class="setting-row" id="aod-toggle-btn">
+        <button class="setting-row" id="aod-toggle-btn" role="switch" aria-checked="true">
           <span class="setting-name">Activar</span>
           <span class="toggle-pill on" id="aod-toggle-val">Sí</span>
         </button>
@@ -2641,7 +2643,7 @@
         </button>
 
         <div class="section-kicker" style="padding-left: 8px; margin-top: 8px; margin-bottom: 2px;">Reloj</div>
-        <button class="setting-row" id="aod-clock-toggle-btn">
+        <button class="setting-row" id="aod-clock-toggle-btn" role="switch" aria-checked="true">
           <span class="setting-name">Mostrar reloj</span>
           <span class="toggle-pill on" id="aod-clock-toggle-val">Sí</span>
         </button>
@@ -2661,10 +2663,10 @@
     </div>
 
     <!-- Bottom Sheet: Horario AOD -->
-    <div class="bottom-sheet" id="aod-schedule-sheet">
+    <div class="bottom-sheet" id="aod-schedule-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-title-aod-schedule">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Horario</div>
+        <div class="bs-title" id="bs-title-aod-schedule">Horario</div>
         <div class="bs-sub">Define cuándo se muestra la pantalla activa</div>
       </div>
       <button class="setting-row" id="aod-sched-mode-btn">
@@ -2672,7 +2674,7 @@
         <span class="setting-val" id="aod-sched-mode-val">Siempre ▾</span>
       </button>
       <div id="aod-schedule-range" style="display: none; flex-direction: column; gap: 2px; padding-top: 4px;">
-        <button class="setting-row" id="aod-from-btn">
+        <button class="setting-row" id="aod-from-btn" aria-expanded="true" aria-controls="aod-from-stepper-slot">
           <span class="setting-name">Desde</span>
           <span class="setting-val" id="aod-from-val">22:00 ▾</span>
         </button>
@@ -2680,25 +2682,25 @@
           <div id="aod-time-stepper" style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 0 14px; color: var(--text-primary);">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-hr-minus" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <button class="fav-x-btn" id="aod-hr-minus" aria-label="Disminuir hora" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
                 <span id="aod-stepper-hr" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">22</span>
-                <button class="fav-x-btn" id="aod-hr-plus" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+                <button class="fav-x-btn" id="aod-hr-plus" aria-label="Aumentar hora" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Hora</span>
             </div>
             <span style="color: var(--text-muted); font-size:24px; font-weight:200; padding-bottom: 18px;">:</span>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
               <span style="display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums;">
-                <button class="fav-x-btn" id="aod-min-minus" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
+                <button class="fav-x-btn" id="aod-min-minus" aria-label="Disminuir minutos" style="min-width:38px; min-height:38px; font-size:20px;">−</button>
                 <span id="aod-stepper-min" style="min-width: 34px; text-align:center; font-size:28px; font-weight:200;">00</span>
-                <button class="fav-x-btn" id="aod-min-plus" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
+                <button class="fav-x-btn" id="aod-min-plus" aria-label="Aumentar minutos" style="min-width:38px; min-height:38px; font-size:20px;">+</button>
               </span>
               <span style="font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em;">Minuto</span>
             </div>
           </div>
         </div>
         <div style="border-top: 1px solid #14161c; margin: 2px 8px;"></div>
-        <button class="setting-row" id="aod-to-btn">
+        <button class="setting-row" id="aod-to-btn" aria-expanded="false" aria-controls="aod-to-stepper-slot">
           <span class="setting-name">Hasta</span>
           <span class="setting-val" id="aod-to-val">07:00 ›</span>
         </button>
@@ -2708,14 +2710,14 @@
     </div>
 
     <!-- Bottom Sheet: Frase AOD -->
-    <div class="bottom-sheet" id="aod-phrase-sheet">
+    <div class="bottom-sheet" id="aod-phrase-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-title-aod-phrase">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Frase</div>
+        <div class="bs-title" id="bs-title-aod-phrase">Frase</div>
         <div class="bs-sub">Personaliza el texto y su tipografía</div>
       </div>
       <div class="task-add-wrap" style="margin: 2px 8px 8px;">
-        <input type="text" class="task-add-input" id="aod-phrase-input" placeholder="Frase (usa *texto*)..." maxlength="80" />
+        <input type="text" class="task-add-input" id="aod-phrase-input" name="aod-phrase-input" aria-label="Frase para Always on Display" placeholder="Frase (usa *texto*)..." maxlength="80" />
       </div>
       <div id="aod-phrase-tools" style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px;">
         <button class="setting-row" id="aod-size-btn">
@@ -2739,10 +2741,10 @@
     </div>
 
     <!-- Bottom Sheet: Estilo de reloj en AOD -->
-    <div class="bottom-sheet" id="aod-style-sheet">
+    <div class="bottom-sheet" id="aod-style-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-title-aod-style">
       <div class="bs-handle"></div>
       <div class="bs-header" title="Toca para cerrar">
-        <div class="bs-title">Estilo en AOD</div>
+        <div class="bs-title" id="bs-title-aod-style">Estilo en AOD</div>
         <div class="bs-sub">Elige el reloj para la pantalla activa</div>
       </div>
       <div class="fav-picker-list" id="aod-style-list"></div>
@@ -2868,7 +2870,7 @@
         : (highlightMode && favoriteApps.includes(name));
       const hasNotif = Boolean(appNotifications[name]);
       const cls = isHighlighted ? `fav-app-highlight${hasNotif ? " has-notif" : ""}` : "";
-      const badge = hasNotif ? `<span class="notif-badge"></span>` : "";
+      const badge = hasNotif ? `<span class="notif-badge" role="img" aria-label="Tiene notificaciones pendientes"></span>` : "";
       if (!cls && !badge) return displayName;
       return `<span class="app-name-wrap ${cls}">${displayName}${badge}</span>`;
     }
@@ -2900,6 +2902,7 @@
       focusSecondsLeft = focusDurationMins * 60;
       setFocusVal.textContent = "No";
       setFocusVal.classList.remove("on");
+      setFocusBtn.setAttribute("aria-checked", "false");
       renderMenu();
     }
 
@@ -3172,6 +3175,9 @@
         focusAddWrap.className = "focus-add-wrap";
         const focusAddInput = document.createElement("input");
         focusAddInput.type = "text";
+        focusAddInput.id = "focus-add-input";
+        focusAddInput.name = "focus-add-input";
+        focusAddInput.setAttribute("aria-label", "Añadir actividad en modo enfoque");
         focusAddInput.className = "focus-add-input";
         focusAddInput.placeholder = "+ Añadir actividad...";
         focusAddInput.maxLength = 48;
@@ -3286,6 +3292,7 @@
           focusCompleted = false;
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
+          setFocusBtn.setAttribute("aria-checked", "true");
           closeSearch();
           if (typeof closeControlDrawer === "function") closeControlDrawer();
           renderMenu();
@@ -3379,6 +3386,7 @@
           focusCompleted = false;
           setFocusVal.textContent = "Sí";
           setFocusVal.classList.add("on");
+          setFocusBtn.setAttribute("aria-checked", "true");
           closeSearch();
           if (typeof closeControlDrawer === "function") closeControlDrawer();
           renderMenu();
@@ -3616,6 +3624,8 @@
 
           const btn = document.createElement("button");
           btn.className = "drawer-cat-btn";
+          btn.setAttribute("aria-expanded", String(isOpen));
+          btn.setAttribute("aria-controls", `cat-panel-${cat.id}`);
           btn.innerHTML = `<span>${cat.name}</span><span class="drawer-cat-chevron">▾</span>`;
           btn.onclick = () => {
             openDrawerCat = isOpen ? null : cat.id;
@@ -3624,6 +3634,9 @@
 
           const list = document.createElement("div");
           list.className = "drawer-cat-apps";
+          list.id = `cat-panel-${cat.id}`;
+          list.setAttribute("role", "region");
+          list.setAttribute("aria-label", cat.name);
           cat.apps.forEach(appName => {
             const appBtn = document.createElement("button");
             appBtn.className = "drawer-cat-app";
@@ -3679,6 +3692,13 @@
           const lBtn = document.createElement("button");
           lBtn.className = `az-index-btn ${activeAzLetter === letter ? "active" : ""}`;
           lBtn.textContent = letter;
+          lBtn.setAttribute("aria-pressed", String(activeAzLetter === letter));
+          lBtn.setAttribute(
+            "aria-label",
+            activeAzLetter === letter
+              ? `Mostrar todas las letras (filtro ${letter} activo)`
+              : `Filtrar por la letra ${letter}`
+          );
           lBtn.title = "Filtrar por letra (toca de nuevo para ver todas)";
           lBtn.onclick = () => {
             activeAzLetter = activeAzLetter === letter ? null : letter;
@@ -3770,13 +3790,29 @@
       }
     };
 
-    document.querySelectorAll(".apps-view-tab").forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll(".apps-view-tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        currentAppsView = tab.dataset.view;
-        renderAppsDrawer();
-      };
+    const appsViewTabs = Array.from(document.querySelectorAll(".apps-view-tab"));
+    function activateAppsViewTab(tab, moveFocus = false) {
+      appsViewTabs.forEach(t => {
+        const isSelected = t === tab;
+        t.classList.toggle("active", isSelected);
+        t.setAttribute("aria-selected", String(isSelected));
+        t.setAttribute("tabindex", isSelected ? "0" : "-1");
+      });
+      if (appsContent && tab.id) appsContent.setAttribute("aria-labelledby", tab.id);
+      currentAppsView = tab.dataset.view;
+      renderAppsDrawer();
+      if (moveFocus) tab.focus({ preventScroll: true });
+    }
+    appsViewTabs.forEach((tab, idx) => {
+      tab.onclick = () => activateAppsViewTab(tab, false);
+      tab.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          const nextTab = appsViewTabs[(idx + dir + appsViewTabs.length) % appsViewTabs.length];
+          activateAppsViewTab(nextTab, true);
+        }
+      });
     });
 
     edgeAppsHint.onclick = () => openAppsDrawer(false);
@@ -3813,6 +3849,7 @@
 
         const btn = document.createElement("button");
         btn.className = `task-item ${t.done ? "done" : ""}`;
+        btn.setAttribute("aria-pressed", String(t.done));
         btn.innerHTML = `<span class="task-check">${t.done ? "✓" : ""}</span><span>${t.text}</span>`;
         btn.onclick = () => {
           t.done = !t.done;
@@ -3823,6 +3860,7 @@
         const del = document.createElement("button");
         del.className = "task-del";
         del.textContent = "×";
+        del.setAttribute("aria-label", `Eliminar actividad: ${t.text}`);
         del.title = "Eliminar";
         del.onclick = () => {
           dailyTasks.splice(idx, 1);
@@ -4019,6 +4057,7 @@
       if (cfg.has12h) {
         const fmtBtn = document.createElement("button");
         fmtBtn.className = `clock-opt-pill ${use24h ? "active" : ""}`;
+        fmtBtn.setAttribute("aria-pressed", String(use24h));
         fmtBtn.textContent = use24h ? "24h" : "12h";
         fmtBtn.onclick = () => {
           use24h = !use24h;
@@ -4031,6 +4070,7 @@
       if (cfg.hasSeconds) {
         const secBtn = document.createElement("button");
         secBtn.className = `clock-opt-pill ${cfg.showSeconds ? "active" : ""}`;
+        secBtn.setAttribute("aria-pressed", String(cfg.showSeconds));
         secBtn.textContent = "Segundos";
         secBtn.onclick = () => {
           cfg.showSeconds = !cfg.showSeconds;
@@ -4057,6 +4097,7 @@
 
       const batBtn = document.createElement("button");
       batBtn.className = `clock-opt-pill ${showBattery ? "active" : ""}`;
+      batBtn.setAttribute("aria-pressed", String(showBattery));
       batBtn.textContent = "Batería";
       batBtn.onclick = toggleBatteryVisibility;
       clockOptionsBar.appendChild(batBtn);
@@ -4134,6 +4175,7 @@
       closeControlDrawer();
       setFocusVal.textContent = "Sí";
       setFocusVal.classList.add("on");
+      setFocusBtn.setAttribute("aria-checked", "true");
       renderMenu();
     };
 
@@ -4160,6 +4202,26 @@
 
     const sheetBackdrop = document.getElementById("bottom-sheet-backdrop");
     let lastSheetTrigger = null;
+    let savedModalBgInert = null;
+
+    function applyModalBackgroundInert() {
+      const container = document.getElementById("phone");
+      if (!container || savedModalBgInert) return;
+      savedModalBgInert = new Map();
+      Array.from(container.children).forEach(child => {
+        if (child === sheetBackdrop || child.classList.contains("bottom-sheet")) return;
+        savedModalBgInert.set(child, child.inert);
+        setPanelInert(child, true);
+      });
+    }
+
+    function releaseModalBackgroundInert() {
+      if (!savedModalBgInert) return;
+      savedModalBgInert.forEach((wasInert, child) => {
+        if (child && child.isConnected) child.inert = wasInert;
+      });
+      savedModalBgInert = null;
+    }
 
     function restoreFocusAfterSheet(target) {
       if (target && target.isConnected && !target.closest("[inert]")) {
@@ -4182,6 +4244,7 @@
         setPanelInert(s, true);
       });
       if (sheetBackdrop) sheetBackdrop.classList.remove("open");
+      releaseModalBackgroundInert();
       if (restoreFocus && hadOpen) {
         lastSheetTrigger = null;
         restoreFocusAfterSheet(prevTrigger);
@@ -4195,6 +4258,7 @@
       lastSheetTrigger = prevActive && prevActive !== document.body && !el.contains(prevActive)
         ? prevActive
         : null;
+      applyModalBackgroundInert();
       setPanelInert(el, false);
       el.classList.add("open");
       if (sheetBackdrop) sheetBackdrop.classList.add("open");
@@ -4217,8 +4281,9 @@
       const prevTrigger = lastSheetTrigger;
       el.classList.remove("open");
       setPanelInert(el, true);
-      if (!document.querySelector(".bottom-sheet.open") && sheetBackdrop) {
-        sheetBackdrop.classList.remove("open");
+      if (!document.querySelector(".bottom-sheet.open")) {
+        if (sheetBackdrop) sheetBackdrop.classList.remove("open");
+        releaseModalBackgroundInert();
       }
       if (restoreFocus && wasOpen) {
         lastSheetTrigger = null;
@@ -4298,6 +4363,7 @@
         editBtn.style.alignItems = "center";
         editBtn.style.justifyContent = "center";
         editBtn.textContent = "✎";
+        editBtn.setAttribute("aria-label", `Renombrar ${appName} en Inicio`);
         editBtn.title = "Renombrar en Inicio";
         editBtn.onclick = e => {
           e.stopPropagation();
@@ -4305,6 +4371,9 @@
           if (!nameSpan) return;
           const inp = document.createElement("input");
           inp.type = "text";
+          inp.id = `fav-alias-input-${idx}`;
+          inp.name = `fav-alias-${idx}`;
+          inp.setAttribute("aria-label", `Renombrar ${appName} en Inicio`);
           inp.className = "task-add-input";
           inp.style.width = "145px";
           inp.maxLength = 18;
@@ -4334,6 +4403,7 @@
         rmBtn.style.alignItems = "center";
         rmBtn.style.justifyContent = "center";
         rmBtn.textContent = "×";
+        rmBtn.setAttribute("aria-label", `Quitar ${appName} de favoritas`);
         rmBtn.title = "Quitar de favoritas";
         rmBtn.onclick = () => {
           favoriteApps.splice(idx, 1);
@@ -4369,6 +4439,7 @@
       consciousPauseEnabled = !consciousPauseEnabled;
       setPauseVal.textContent = consciousPauseEnabled ? "Sí" : "No";
       setPauseVal.classList.toggle("on", consciousPauseEnabled);
+      setPauseBtn.setAttribute("aria-checked", String(consciousPauseEnabled));
     };
 
     const pauseAppsDrawer = document.getElementById("pause-apps-drawer");
@@ -4400,6 +4471,7 @@
         const rmBtn = document.createElement("button");
         rmBtn.className = "fav-x-btn";
         rmBtn.textContent = "×";
+        rmBtn.setAttribute("aria-label", `Quitar pausa de ${appName}`);
         rmBtn.title = "Quitar pausa";
         rmBtn.onclick = () => {
           consciousPauseApps.delete(appName);
@@ -4427,6 +4499,7 @@
       autoOpenSingleSearch = !autoOpenSingleSearch;
       setAutoOpenVal.textContent = autoOpenSingleSearch ? "Sí" : "No";
       setAutoOpenVal.classList.toggle("on", autoOpenSingleSearch);
+      setAutoOpenBtn.setAttribute("aria-checked", String(autoOpenSingleSearch));
     };
 
     // Doble toque en inicio + AOD
@@ -4548,6 +4621,8 @@
       }
       aodToggleVal.textContent = aodEnabled ? "Sí" : "No";
       aodToggleVal.classList.toggle("on", aodEnabled);
+      const aodToggleBtn = document.getElementById("aod-toggle-btn");
+      if (aodToggleBtn) aodToggleBtn.setAttribute("aria-checked", String(aodEnabled));
       const aodSchedBtn = document.getElementById("aod-schedule-btn");
       const aodSchedVal = document.getElementById("aod-schedule-val");
       const aodSchedModeVal = document.getElementById("aod-sched-mode-val");
@@ -4576,6 +4651,8 @@
       }
       aodClockToggleVal.textContent = aodShowClock ? "Sí" : "No";
       aodClockToggleVal.classList.toggle("on", aodShowClock);
+      const aodClockToggleBtn = document.getElementById("aod-clock-toggle-btn");
+      if (aodClockToggleBtn) aodClockToggleBtn.setAttribute("aria-checked", String(aodShowClock));
       if (aodStyleBtn) {
         aodStyleBtn.style.opacity = aodShowClock ? "1" : "0.4";
         aodStyleBtn.style.pointerEvents = aodShowClock ? "auto" : "none";
@@ -4769,6 +4846,8 @@
       const toValEl = document.getElementById("aod-to-val");
       if (fromValEl) fromValEl.textContent = `${aodStartTime} ${activeTimeEdit === "start" ? "▾" : "›"}`;
       if (toValEl) toValEl.textContent = `${aodEndTime} ${activeTimeEdit === "end" ? "▾" : "›"}`;
+      if (aodFromBtn) aodFromBtn.setAttribute("aria-expanded", String(activeTimeEdit === "start"));
+      if (aodToBtn) aodToBtn.setAttribute("aria-expanded", String(activeTimeEdit === "end"));
       if (!aodTimeStepper) return;
       if (!activeTimeEdit) {
         aodTimeStepper.style.display = "none";
@@ -4833,6 +4912,7 @@
         const row = document.createElement("button");
         row.className = "setting-row";
         const active = aodClockStyle === choice;
+        row.setAttribute("aria-pressed", String(active));
         const label = choice === "same" ? "Igual al inicio" : clockLabels[choice];
         row.innerHTML = `<span class="setting-name" style="color:${active ? "var(--text-primary)" : "var(--text-secondary)"}">${label}</span><span class="toggle-pill ${active ? "on" : ""}">${active ? "✓" : ""}</span>`;
         row.onclick = () => {
