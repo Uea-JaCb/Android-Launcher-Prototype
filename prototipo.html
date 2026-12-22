@@ -24,6 +24,18 @@
       user-select: none;
     }
 
+    button:focus-visible,
+    input:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 1.5px solid #989da6;
+      outline-offset: 2px;
+    }
+    button:focus:not(:focus-visible),
+    input:focus:not(:focus-visible),
+    [role="button"]:focus:not(:focus-visible) {
+      outline: none;
+    }
+
     body {
       background: #0a0b0d;
       color: var(--text-primary);
@@ -1020,7 +1032,6 @@
       flex: 1;
       background: none;
       border: none;
-      outline: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
       font-size: 15px;
@@ -1434,7 +1445,6 @@
       flex: 1;
       background: none;
       border: none;
-      outline: none;
       color: var(--text-primary);
       font-family: inherit;
       font-size: 16px;
@@ -1647,7 +1657,6 @@
       flex: 1;
       background: none;
       border: none;
-      outline: none;
       color: var(--text-primary);
       font-family: "Inter", var(--font-sans);
       font-size: 14px;
@@ -1979,7 +1988,6 @@
       font-size: 13px;
       font-weight: 300;
       padding: 2px 4px;
-      outline: none;
       color-scheme: dark;
       font-variant-numeric: tabular-nums;
     }
@@ -3382,6 +3390,7 @@
     }
 
     function openSearch() {
+      setPanelInert(searchDrawer, false);
       searchDrawer.classList.add("open");
       launcherScreen.classList.add("dimmed");
       renderSearch(searchInput.value);
@@ -3394,6 +3403,7 @@
         autoOpenTimer = null;
       }
       searchDrawer.classList.remove("open");
+      setPanelInert(searchDrawer, true);
       launcherScreen.classList.remove("dimmed");
       searchInput.value = "";
       searchInput.blur();
@@ -3733,12 +3743,14 @@
       returnFavsBar.classList.toggle("visible", fromPicker);
       openDrawerCat = null;
       renderAppsDrawer();
+      setPanelInert(appsDrawer, false);
       appsDrawer.classList.add("open");
       launcherScreen.classList.add("dimmed");
     }
 
     function closeAppsDrawer() {
       appsDrawer.classList.remove("open");
+      setPanelInert(appsDrawer, true);
       launcherScreen.classList.remove("dimmed");
       cameFromFavPicker = false;
       pickerMode = null;
@@ -3852,12 +3864,14 @@
     function openControlDrawer() {
       if (searchDrawer.classList.contains("open")) closeSearch();
       if (appsDrawer.classList.contains("open")) closeAppsDrawer();
+      setPanelInert(controlDrawer, false);
       controlDrawer.classList.add("open");
       launcherScreen.classList.add("dimmed");
     }
 
     function closeControlDrawer() {
       controlDrawer.classList.remove("open");
+      setPanelInert(controlDrawer, true);
       launcherScreen.classList.remove("dimmed");
     }
 
@@ -4066,6 +4080,7 @@
         const dot = document.createElement("span");
         dot.className = `clock-dot ${i === idx ? "active" : ""}`;
         dot.onclick = () => renderClockSliderStage(i);
+        makeKeyboardActivatable(dot, `Ir al estilo ${clockLabels[k]}`, () => renderClockSliderStage(i));
         clockDots.appendChild(dot);
       });
     }
@@ -4122,26 +4137,100 @@
       renderMenu();
     };
 
-    const sheetBackdrop = document.getElementById("bottom-sheet-backdrop");
-    function closeAllSheets() {
-      document.querySelectorAll(".bottom-sheet.open").forEach(s => s.classList.remove("open"));
-      if (sheetBackdrop) sheetBackdrop.classList.remove("open");
-    }
-    function openSheet(el) {
-      closeAllSheets();
+    function setPanelInert(el, isInert) {
       if (!el) return;
+      if (isInert && el.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      el.inert = isInert;
+    }
+
+    function makeKeyboardActivatable(el, label, onActivate) {
+      if (!el) return;
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      if (label) el.setAttribute("aria-label", label);
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate();
+        }
+      });
+    }
+
+    const sheetBackdrop = document.getElementById("bottom-sheet-backdrop");
+    let lastSheetTrigger = null;
+
+    function restoreFocusAfterSheet(target) {
+      if (target && target.isConnected && !target.closest("[inert]")) {
+        const st = getComputedStyle(target);
+        if (st.display !== "none" && st.visibility !== "hidden") {
+          target.focus({ preventScroll: true });
+          return;
+        }
+      }
+      const fallback = document.querySelector("#launcher-screen .fav-app-btn, #swipe-zone");
+      if (fallback) fallback.focus({ preventScroll: true });
+    }
+
+    function closeAllSheets(restoreFocus = true) {
+      const prevTrigger = lastSheetTrigger;
+      let hadOpen = false;
+      document.querySelectorAll(".bottom-sheet.open").forEach(s => {
+        hadOpen = true;
+        s.classList.remove("open");
+        setPanelInert(s, true);
+      });
+      if (sheetBackdrop) sheetBackdrop.classList.remove("open");
+      if (restoreFocus && hadOpen) {
+        lastSheetTrigger = null;
+        restoreFocusAfterSheet(prevTrigger);
+      }
+    }
+
+    function openSheet(el) {
+      const prevActive = document.activeElement;
+      closeAllSheets(false);
+      if (!el) return;
+      lastSheetTrigger = prevActive && prevActive !== document.body && !el.contains(prevActive)
+        ? prevActive
+        : null;
+      setPanelInert(el, false);
       el.classList.add("open");
       if (sheetBackdrop) sheetBackdrop.classList.add("open");
+      requestAnimationFrame(() => {
+        const firstFocusable = el.querySelector(
+          "input:not([disabled]):not([type='hidden']), button:not([disabled]), [tabindex='0']:not([disabled])"
+        );
+        if (firstFocusable) {
+          firstFocusable.focus({ preventScroll: true });
+        } else {
+          if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+          el.focus({ preventScroll: true });
+        }
+      });
     }
-    function closeSheet(el) {
-      if (el) el.classList.remove("open");
+
+    function closeSheet(el, restoreFocus = true) {
+      if (!el) return;
+      const wasOpen = el.classList.contains("open");
+      const prevTrigger = lastSheetTrigger;
+      el.classList.remove("open");
+      setPanelInert(el, true);
       if (!document.querySelector(".bottom-sheet.open") && sheetBackdrop) {
         sheetBackdrop.classList.remove("open");
       }
+      if (restoreFocus && wasOpen) {
+        lastSheetTrigger = null;
+        restoreFocusAfterSheet(prevTrigger);
+      }
     }
-    if (sheetBackdrop) sheetBackdrop.onclick = closeAllSheets;
+
+    if (sheetBackdrop) sheetBackdrop.onclick = () => closeAllSheets(true);
     document.querySelectorAll(".bottom-sheet .bs-header").forEach(h => {
-      h.onclick = () => closeSheet(h.closest(".bottom-sheet"));
+      const closeThis = () => closeSheet(h.closest(".bottom-sheet"));
+      h.onclick = closeThis;
+      makeKeyboardActivatable(h, "Cerrar panel", closeThis);
     });
 
     // Favoritas
@@ -4262,7 +4351,7 @@
 
     favPickerPlusBtn.onclick = e => {
       e.stopPropagation();
-      closeSheet(favPickerDrawer);
+      closeSheet(favPickerDrawer, false);
       closeControlDrawer();
       openAppsDrawer(true);
     };
@@ -4326,7 +4415,7 @@
     };
     document.getElementById("pause-apps-plus").onclick = e => {
       e.stopPropagation();
-      closeSheet(pauseAppsDrawer);
+      closeSheet(pauseAppsDrawer, false);
       closeControlDrawer();
       openAppsDrawer(true, "pause");
     };
@@ -4607,14 +4696,45 @@
 
     screenOffOverlay.onclick = () => screenOffOverlay.classList.remove("active");
 
-    document.getElementById("set-aod-btn").onclick = () => {
+    let lastAodTrigger = null;
+    function openAodPicker() {
+      const prevActive = document.activeElement;
+      lastAodTrigger = prevActive && prevActive !== document.body && !aodPickerDrawer.contains(prevActive)
+        ? prevActive
+        : null;
       updateAodSummaryLabel();
+      setPanelInert(aodPickerDrawer, false);
       aodPickerDrawer.classList.add("open");
       renderAodStage();
-    };
+      requestAnimationFrame(() => {
+        const firstFocusable = aodPickerDrawer.querySelector(
+          "input:not([disabled]):not([type='hidden']), button:not([disabled]), [tabindex='0']:not([disabled])"
+        );
+        if (firstFocusable) {
+          firstFocusable.focus({ preventScroll: true });
+        } else {
+          if (!aodPickerDrawer.hasAttribute("tabindex")) aodPickerDrawer.setAttribute("tabindex", "-1");
+          aodPickerDrawer.focus({ preventScroll: true });
+        }
+      });
+    }
+    function closeAodPicker(restoreFocus = true) {
+      const wasOpen = aodPickerDrawer.classList.contains("open");
+      const prevTrigger = lastAodTrigger;
+      aodPickerDrawer.classList.remove("open");
+      setPanelInert(aodPickerDrawer, true);
+      if (restoreFocus && wasOpen) {
+        lastAodTrigger = null;
+        restoreFocusAfterSheet(prevTrigger);
+      }
+    }
+    document.getElementById("set-aod-btn").onclick = openAodPicker;
     const aodHeader = aodPickerDrawer.querySelector(".clock-picker-header");
-    if (aodHeader) aodHeader.onclick = () => aodPickerDrawer.classList.remove("open");
-    document.getElementById("aod-done-btn").onclick = () => aodPickerDrawer.classList.remove("open");
+    if (aodHeader) {
+      aodHeader.onclick = () => closeAodPicker(true);
+      makeKeyboardActivatable(aodHeader, "Cerrar Always on Display", () => closeAodPicker(true));
+    }
+    document.getElementById("aod-done-btn").onclick = () => closeAodPicker(true);
     document.getElementById("aod-toggle-btn").onclick = () => {
       aodEnabled = !aodEnabled;
       updateAodSummaryLabel();
@@ -4935,7 +5055,7 @@
           return;
         }
         if (aodPickerDrawer.classList.contains("open")) {
-          aodPickerDrawer.classList.remove("open");
+          closeAodPicker();
           return;
         }
         if (searchDrawer.classList.contains("open")) {
@@ -5223,11 +5343,29 @@
     setInterval(updateAllClocks, 1000);
 
     const controlHeader = controlDrawer.querySelector(".control-header");
-    if (controlHeader) controlHeader.onclick = closeControlDrawer;
+    if (controlHeader) {
+      controlHeader.onclick = closeControlDrawer;
+      makeKeyboardActivatable(controlHeader, "Cerrar Control", closeControlDrawer);
+    }
     const appsHeader = appsDrawer.querySelector(".apps-drawer-header");
-    if (appsHeader) appsHeader.onclick = closeAppsDrawer;
+    if (appsHeader) {
+      appsHeader.onclick = closeAppsDrawer;
+      makeKeyboardActivatable(appsHeader, "Cerrar Aplicaciones", closeAppsDrawer);
+    }
     const clockHeader = clockPickerDrawer.querySelector(".clock-picker-header");
     if (clockHeader) clockHeader.onclick = closeClockPicker;
+    makeKeyboardActivatable(searchCloseArea, "Cerrar Búsqueda", closeSearch);
+    makeKeyboardActivatable(swipeZone, "Abrir Búsqueda o cancelar enfoque", () => swipeZone.onclick());
+    makeKeyboardActivatable(edgeAppsHint, "Abrir Aplicaciones", () => edgeAppsHint.onclick());
+    makeKeyboardActivatable(edgeControlHint, "Abrir Control", () => edgeControlHint.onclick());
+
+    // Sincronizar estado inicial inert en todos los paneles cerrados
+    [controlDrawer, appsDrawer, searchDrawer, aodPickerDrawer].forEach(p => {
+      setPanelInert(p, !p.classList.contains("open"));
+    });
+    document.querySelectorAll(".bottom-sheet").forEach(s => {
+      setPanelInert(s, !s.classList.contains("open"));
+    });
 
     // Mantener pulsado el reloj en Inicio para cambiar su estilo
     launcherScreen.querySelectorAll(".header-block").forEach(hdr => {
